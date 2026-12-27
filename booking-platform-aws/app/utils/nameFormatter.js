@@ -178,17 +178,12 @@ export function formatArtistDisplayName(publicAliasOrRaw, legacyAlias) {
         rawPrefix.toLowerCase().endsWith(' live') && VALID_SHORT_MONOGRAM_RE.test(rawPrefix)
           ? rawPrefix
           : displayLabel;
-      return candidate.includes('•') ? `${safeLabel} • ${matchedCode}` : `${safeLabel} [${matchedCode}]`;
+      if (matchedCode) return matchedCode;
     }
   }
 
   if (explicitCode) {
-    const stageSeed =
-      publicAliasOrRaw && typeof publicAliasOrRaw === 'object'
-        ? (publicAliasOrRaw.public_alias || publicAliasOrRaw.alias || publicAliasOrRaw.stage_name || '')
-        : candidate;
-    const { displayLabel } = sanitizeStageTokens(stageSeed, '');
-    return `${displayLabel} [${explicitCode}]`;
+    return explicitCode;
   }
 
   if (!candidate) return 'VIP Live';
