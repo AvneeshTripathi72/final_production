@@ -125,10 +125,6 @@ const nextConfig = {
             value: 'public, max-age=300, s-maxage=300, must-revalidate',
           },
           {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=300, stale-while-revalidate=300',
-          },
-          {
             key: 'CDN-Cache-Control',
             value: 'public, s-maxage=300, stale-while-revalidate=300',
           },
@@ -155,23 +151,24 @@ const nextConfig = {
             value: 'public, max-age=300, s-maxage=300, must-revalidate',
           },
           {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=300, must-revalidate',
-          },
-          {
             key: 'CDN-Cache-Control',
             value: 'public, s-maxage=300, must-revalidate',
           },
         ],
       },
-      // Global Vercel Edge CDN Caching for public landing pages (single & multi-segment) - replaces ISR without consuming ISR Write Units
+      // Edge CDN Caching for public landing pages (single & multi-segment)
+      {
+        source: '/api/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store, no-cache, must-revalidate',
+          },
+        ],
+      },
       {
         source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register|robots\\.txt|sitemap\\.xml).*)',
         headers: [
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
-          },
           {
             key: 'CDN-Cache-Control',
             value: 'public, s-maxage=86400, stale-while-revalidate=604800',
@@ -181,10 +178,6 @@ const nextConfig = {
       {
         source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register).*)/:path*',
         headers: [
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
-          },
           {
             key: 'CDN-Cache-Control',
             value: 'public, s-maxage=86400, stale-while-revalidate=604800',

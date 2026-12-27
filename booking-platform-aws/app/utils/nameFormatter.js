@@ -178,12 +178,16 @@ export function formatArtistDisplayName(publicAliasOrRaw, legacyAlias) {
         rawPrefix.toLowerCase().endsWith(' live') && VALID_SHORT_MONOGRAM_RE.test(rawPrefix)
           ? rawPrefix
           : displayLabel;
-      if (matchedCode) return matchedCode;
+      if (matchedCode) return buildMonogramLiveAlias(rawPrefix || matchedCode);
     }
   }
 
   if (explicitCode) {
-    return explicitCode;
+    const stageSeed =
+      publicAliasOrRaw && typeof publicAliasOrRaw === 'object'
+        ? (publicAliasOrRaw.public_alias || publicAliasOrRaw.alias || publicAliasOrRaw.stage_name || '')
+        : candidate;
+    return buildMonogramLiveAlias(stageSeed || explicitCode);
   }
 
   if (!candidate) return 'VIP Live';
