@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from '@/lib/media';
+
 export interface NormalizedArtistRequest {
   id: string;
   stage_name: string;
@@ -31,6 +33,10 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
   const phone =
     raw.phone ||
     raw.phone_no ||
+    raw.mobile ||
+    raw.contactNumber ||
+    raw.whatsapp ||
+    raw.whatsapp_no ||
     raw.contact?.phone ||
     raw.contact_number ||
     '';
@@ -38,16 +44,27 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
   const email =
     raw.email ||
     raw.contact?.email ||
+    raw.contactEmail ||
     '';
 
   const proposedPrice = Number(
     raw.proposed_price ??
       raw.price_min ??
+      raw.min_price ??
       raw.starting_price ??
       raw.pricing?.basePrice ??
       raw.original_price ??
       0
   );
+
+  const rawAvatar =
+    raw.profile_image ||
+    raw.avatarUrl ||
+    raw.cover_image_url ||
+    raw.image ||
+    raw.photo ||
+    '';
+  const avatarUrl = rawAvatar ? resolveMediaUrl(rawAvatar) : '';
 
   const completion = Number(
     raw.completion_percentage ??
