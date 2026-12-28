@@ -18,6 +18,18 @@ export interface NormalizedArtistRequest {
   [key: string]: any;
 }
 
+const PUBLIC_SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in';
+
+function resolveArtistImageUrl(url?: string | null): string {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/')) {
+    return `${PUBLIC_SITE_ORIGIN.replace(/\/$/, '')}${trimmed}`;
+  }
+  return trimmed;
+}
+
 export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtistRequest {
   const stageName =
     raw.stage_name ||
@@ -60,6 +72,29 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
     raw.status ||
     (raw.is_live ? 'approved' : 'pending');
 
+  const rawImages = Array.isArray(raw.artist_images)
+    ? raw.artist_images
+        .map((img: any) => ({
+          ...img,
+          image_url: resolveArtistImageUrl(img?.image_url),
+        }))
+        .filter((img: any) => Boolean(img.image_url))
+    : [];
+
+  const resolvedCover = resolveArtistImageUrl(
+    raw.cover_image_url ||
+      raw.profile_image_url ||
+      rawImages[0]?.image_url ||
+      ''
+  );
+
+  const artistImages =
+    rawImages.length > 0
+      ? rawImages
+      : resolvedCover
+        ? [{ image_url: resolvedCover }]
+        : [];
+
   return {
     ...raw,
     id: String(raw.id || ''),
@@ -76,7 +111,9 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
     price_min: proposedPrice,
     completion_percentage: completion,
     verification_status: verificationStatus,
-    cover_image_url: raw.cover_image_url || '',
+    cover_image_url: resolvedCover,
+    profile_image_url: resolvedCover,
+    artist_images: artistImages,
     created_at: raw.created_at || new Date().toISOString(),
   };
 }
