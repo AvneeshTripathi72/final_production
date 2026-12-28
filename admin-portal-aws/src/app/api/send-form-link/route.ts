@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { logEmailToDynamo } from '@/lib/aws/emailLogs';
 
 export async function POST(req: Request) {
   try {
@@ -66,6 +67,19 @@ export async function POST(req: Request) {
     };
 
     await transporter.sendMail(mailOptions);
+
+    try {
+      await logEmailToDynamo({
+        recipient_email: to,
+        subject,
+        body: htmlBody,
+        email_type: 'custom',
+        status: 'sent',
+        sent_at: new Date().toISOString(),
+      });
+    } catch (logErr) {
+      console.error('Failed to log form-link email to DynamoDB:', logErr);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
