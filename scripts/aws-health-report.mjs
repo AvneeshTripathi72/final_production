@@ -209,7 +209,7 @@ async function main() {
   const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
   const uniqueSubject = `${subjectPrefix} Magnevents Health - ${istTime} IST`.slice(0, 99);
   const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:898123863632:magnevents-health-alerts';
-  const useSmtp = process.env.USE_SMTP_HEALTH_REPORT === 'true';
+  const useSns = process.env.USE_SNS_HEALTH_REPORT === 'true';
 
   const overallVerdict = isCritical
     ? `ACTION REQUIRED (${issues.length} critical issue${issues.length === 1 ? '' : 's'})`
@@ -301,7 +301,7 @@ async function main() {
   ];
   const plainMessage = summaryLines.join('\n');
 
-  if (!useSmtp && snsTopicArn) {
+  if (useSns && snsTopicArn) {
     try {
       const { SNSClient, PublishCommand } = require('/home/ubuntu/final_production/booking-platform-aws/node_modules/@aws-sdk/client-sns');
       const sns = new SNSClient({ region: REGION });
