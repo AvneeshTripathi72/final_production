@@ -93,7 +93,24 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
     price_min: proposedPrice,
     completion_percentage: completion,
     verification_status: verificationStatus,
-    cover_image_url: raw.cover_image_url || '',
+    avatarUrl,
+    profile_image: avatarUrl,
+    cover_image_url: avatarUrl,
+    artist_images: Array.isArray(raw.artist_images)
+      ? raw.artist_images.map((img: any) => ({
+          ...img,
+          image_url: resolveMediaUrl(img?.image_url || img?.url),
+        }))
+      : avatarUrl
+      ? [{ image_url: avatarUrl }]
+      : [],
+    artist_videos: Array.isArray(raw.artist_videos)
+      ? raw.artist_videos.map((vid: any) => ({
+          ...vid,
+          video_url: resolveMediaUrl(vid?.video_url || vid?.url),
+          thumbnail_url: vid?.thumbnail_url ? resolveMediaUrl(vid.thumbnail_url) : undefined,
+        }))
+      : [],
     created_at: raw.created_at || new Date().toISOString(),
   };
 }
