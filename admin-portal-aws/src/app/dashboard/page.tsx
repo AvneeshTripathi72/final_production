@@ -105,6 +105,7 @@ export default function DashboardOverview() {
     { label: 'Active Admins', value: '0', icon: ShieldCheck, color: 'emerald', trend: 'Verified' },
   ]);
   const [recentArtists, setRecentArtists] = useState<any[]>([]);
+  const [recentArtistsLimit, setRecentArtistsLimit] = useState(10);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [dailyTrafficOverview, setDailyTrafficOverview] = useState<any[]>([]);
   const [cloudwatchData, setCloudwatchData] = useState<any>(null);
@@ -1309,7 +1310,7 @@ export default function DashboardOverview() {
                </div>
              ) : (
                <div className="divide-y divide-slate-50">
-                 {recentArtists.map((artist) => (
+                 {recentArtists.slice(0, recentArtistsLimit).map((artist) => (
                    <div 
                      key={artist.id} 
                      onClick={() => { setSelectedArtist(artist); setDetailOpen(true); }}
@@ -1363,6 +1364,19 @@ export default function DashboardOverview() {
                      </div>
                    </div>
                  ))}
+                 {recentArtists.length > recentArtistsLimit && (
+                   <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                     <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                       Showing {recentArtistsLimit} of {recentArtists.length} artists
+                     </span>
+                     <button
+                       onClick={() => setRecentArtistsLimit((prev) => prev + 10)}
+                       className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase tracking-widest hover:bg-indigo-600 transition-colors shadow-sm"
+                     >
+                       Show More
+                     </button>
+                   </div>
+                 )}
                </div>
              )}
           </div>
