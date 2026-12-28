@@ -206,6 +206,55 @@ async function main() {
   </html>
   `;
 
+  const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
+  const uniqueSubject = `${subjectPrefix} Magnevents Health - ${istTime} IST`.slice(0, 99);
+  const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:898123863632:magnevents-health-alerts';
+  const useSmtp = process.env.USE_SMTP_HEALTH_REPORT === 'true';
+
+  const summaryLines = [
+    `${isCritical ? 'CRITICAL ALERT' : 'ALL SYSTEMS HEALTHY'} - Magnevents AWS Health Report`,
+    `Time: ${istTime} IST`,
+    `Region: ${REGION}`,
+    `Uptime: ${uptime} | Load: ${loadAvg}`,
+    `RAM: ${mem} (${ramLvl.toUpperCase()})`,
+    `Disk: ${disk} (${diskLvl.toUpperCase()}) | Nginx: ${nginxStatus}`,
+    `DynamoDB: Used ${ddbUsedMb} MB | Free ${ddbFreeGb} GB / 25 GB`,
+    '',
+    ...(isCritical
+      ? [`Critical Issues (${issues.length}):`, ...issues.map((i) => `- ${i}`), '']
+      : ['All checked services are healthy.', '']),
+    ...(topIps ? ['Top Requesting IPs (Nginx):', topIps, ''] : []),
+    ...(pm2Err ? ['Recent PM2 Error Logs:', pm2Err, ''] : []),
+  ];
+  const plainMessage = summaryLines.join('\n');
+
+  if (!useSmtp && snsTopicArn) {
+    try {
+      const { SNSClient, PublishCommand } = require('/home/ubuntu/final_production/booking-platform-aws/node_modules/@aws-sdk/client-sns');
+      const sns = new SNSClient({ region: REGION });
+      await sns.send(new PublishCommand({
+        TopicArn: snsTopicArn,
+        Subject: uniqueSubject,
+        Message: plainMessage,
+      }));
+      console.log(`Health report published to SNS: ${snsTopicArn}`);
+      return;
+    } catch {
+      const msgFile = `/tmp/magnevents-health-${Date.now()}.txt`;
+      try {
+        fs.writeFileSync(msgFile, plainMessage, 'utf8');
+        execSync(
+          `aws sns publish --region "${REGION}" --topic-arn "${snsTopicArn}" --subject "${uniqueSubject.replace(/"/g, '')}" --message "file://${msgFile}"`,
+          { encoding: 'utf8' }
+        );
+        console.log(`Health report published to SNS via CLI: ${snsTopicArn}`);
+        return;
+      } finally {
+        try { fs.unlinkSync(msgFile); } catch {}
+      }
+    }
+  }
+
   const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
   const smtpPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
   if (!smtpUser || !smtpPass) {
@@ -218,11 +267,10 @@ async function main() {
     auth: { user: smtpUser, pass: smtpPass },
   });
 
-  const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
   await transporter.sendMail({
     from: `"Magnevents AWS Monitor" <${process.env.EMAIL_FROM || smtpUser}>`,
     to: TO_EMAIL,
-    subject: `${subjectPrefix} Magnevents AWS Health Report`,
+    subject: uniqueSubject,
     html,
   });
   console.log(`Health report sent to ${TO_EMAIL}`);
