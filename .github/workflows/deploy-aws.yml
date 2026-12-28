@@ -32,17 +32,84 @@ jobs:
         run: |
           set -e
           URL=$(aws s3 presign s3://magnevents-media-in/deploy/maws.tar.gz --region ap-south-1 --expires-in 3600)
-          SCRIPT=$(cat << EOF | base64 -w 0
+          SCRIPT=$(
+            {
+              printf 'URL=%q\n' "$URL"
+              cat << 'EOF'
           set -e
-          export NODE_OPTIONS="--max-old-space-size=1536"
           mkdir -p /home/ubuntu/final_production
           curl -fsSL "$URL" -o /tmp/maws.tar.gz
           tar -xzf /tmp/maws.tar.gz -C /home/ubuntu/final_production
-          cd /home/ubuntu/final_production/booking-platform-aws && npm install && npm run build && (pm2 reload booking-platform || pm2 start npm --name booking-platform -- start)
-          cd /home/ubuntu/final_production/admin-portal-aws && npm install && npm run build && (pm2 reload admin-portal || pm2 start npm --name admin-portal -- start -- -p 3001)
-          cd /home/ubuntu/final_production/artist-portal-aws && npm install && npm run build && (pm2 reload artist-portal || pm2 start npm --name artist-portal -- start -- -p 3002)
+
+          free_port() {
+            local PORT="$1"
+            if command -v fuser >/dev/null 2>&1; then
+              fuser -k -TERM "${PORT}/tcp" >/dev/null 2>&1 || true
+              sleep 1
+              fuser -k -KILL "${PORT}/tcp" >/dev/null 2>&1 || true
+            elif command -v lsof >/dev/null 2>&1; then
+              local PIDS
+              PIDS="$(lsof -tiTCP:"${PORT}" -sTCP:LISTEN 2>/dev/null || true)"
+              if [ -n "$PIDS" ]; then
+                kill -TERM $PIDS 2>/dev/null || true
+                sleep 1
+                kill -KILL $PIDS 2>/dev/null || true
+              fi
+            elif command -v ss >/dev/null 2>&1; then
+              local PIDS
+              PIDS="$(ss -tlnp "sport = :${PORT}" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u || true)"
+              if [ -n "$PIDS" ]; then
+                kill -TERM $PIDS 2>/dev/null || true
+                sleep 1
+                kill -KILL $PIDS 2>/dev/null || true
+              fi
+            fi
+            for _ in 1 2 3 4 5; do
+              if command -v ss >/dev/null 2>&1 && ss -tlnH "sport = :${PORT}" 2>/dev/null | grep -q .; then
+                sleep 1
+              else
+                break
+              fi
+            done
+          }
+
+          deploy_portal() {
+            local NAME="$1"
+            local DIR="$2"
+            local PORT="$3"
+
+            cd "$DIR"
+            npm install
+            NODE_OPTIONS="--max-old-space-size=1536" npm run build
+
+            # Remove stale, errored, or npm-wrapped PM2 entries so Next.js runs directly
+            pm2 delete "$NAME" >/dev/null 2>&1 || true
+            if [ -S /home/ubuntu/.pm2/rpc.sock ]; then
+              su - ubuntu -c "pm2 delete '$NAME' && pm2 save" >/dev/null 2>&1 || true
+            fi
+
+            # Free any orphaned listener still holding the port
+            free_port "$PORT"
+
+            pm2 start "$DIR/node_modules/next/dist/bin/next" \
+              --name "$NAME" \
+              --cwd "$DIR" \
+              --interpreter node \
+              --kill-timeout 5000 \
+              --max-restarts 10 \
+              --restart-delay 2000 \
+              -- start -p "$PORT"
+          }
+
+          deploy_portal "booking-platform" "/home/ubuntu/final_production/booking-platform-aws" 3000
+          deploy_portal "admin-portal" "/home/ubuntu/final_production/admin-portal-aws" 3001
+          deploy_portal "artist-portal" "/home/ubuntu/final_production/artist-portal-aws" 3002
+
           pm2 save
+          sleep 3
+          pm2 status
           EOF
+            } | base64 -w 0
           )
           aws ssm send-command \
             --region ap-south-1 \
