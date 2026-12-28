@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 const CATEGORIES = [
   'Singer',
@@ -14,6 +15,8 @@ const CATEGORIES = [
 ];
 
 export default function MainSiteArtistOnboardingPage() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const [form, setForm] = useState({
     stageName: '',
     phone: '',
@@ -77,12 +80,12 @@ export default function MainSiteArtistOnboardingPage() {
     marginBottom: '6px',
   };
 
-  return (
+  const modalContent = (
     <div
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 9999,
+        zIndex: 99999,
         overflowY: 'auto',
         background: 'rgba(18, 9, 13, 0.85)',
         backdropFilter: 'blur(14px)',
@@ -338,4 +341,7 @@ export default function MainSiteArtistOnboardingPage() {
       </div>
     </div>
   );
+
+  if (!mounted) return null;
+  return createPortal(modalContent, document.body);
 }
