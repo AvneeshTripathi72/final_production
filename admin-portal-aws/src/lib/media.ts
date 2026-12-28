@@ -1,7 +1,7 @@
 const CLOUDFRONT_BASE =
   process.env.NEXT_PUBLIC_CLOUDFRONT_URL || 'https://d2yhj5guownair.cloudfront.net';
 
-const FALLBACK_IMAGE = '/assets/home/profile/featured-harshit-jeqa.png';
+const FALLBACK_IMAGE = `${CLOUDFRONT_BASE}/assets/home/profile/featured-harshit-jeqa.png`;
 export function resolveMediaUrl(keyOrUrl?: string | null): string {
   if (!keyOrUrl || typeof keyOrUrl !== 'string') return FALLBACK_IMAGE;
   const raw = keyOrUrl.trim();

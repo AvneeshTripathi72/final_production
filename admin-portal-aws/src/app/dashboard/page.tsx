@@ -629,7 +629,7 @@ export default function DashboardOverview() {
                             {(artist.artist_images?.[0]?.image_url || artist.profile_image || artist.avatarUrl) ? (
                               <img 
                                 src={resolveMediaUrl(artist.artist_images?.[0]?.image_url || artist.profile_image || artist.avatarUrl)} 
-                                onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/assets/home/profile/featured-harshit-jeqa.png'; }}
+                                onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://d2yhj5guownair.cloudfront.net/assets/home/profile/featured-harshit-jeqa.png'; }}
                                 className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-1000" 
                                 alt={artist.name || ''}
                               />
