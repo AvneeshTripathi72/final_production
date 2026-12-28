@@ -3,12 +3,20 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Sparkles, ShieldCheck, Music, Zap, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import '@/app/styles/components/SEODynamicContent.css';
 
 export default function SEODynamicContent({ category, city, overviewHtml, faqs, relatedLinks }) {
-  const [openFaq, setOpenFaq] = useState(0);
+  const [openFaqs, setOpenFaqs] = useState(() => new Set([0]));
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
+
+  const toggleFaq = (idx) => {
+    setOpenFaqs((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
 
   return (
     <div className="seo-dynamic-content">
@@ -138,19 +146,21 @@ export default function SEODynamicContent({ category, city, overviewHtml, faqs, 
               </h2>
             </div>
             <div className="seo-faqs-list" itemScope itemType="https://schema.org/FAQPage">
-              {faqs.map((faq, idx) => (
+              {faqs.map((faq, idx) => {
+                const isOpen = openFaqs.has(idx);
+                return (
                 <div 
                   key={idx} 
-                  className={`seo-faq-item ${openFaq === idx ? 'is-open' : ''}`}
+                  className={`seo-faq-item ${isOpen ? 'is-open' : ''}`}
                   itemScope 
                   itemProp="mainEntity" 
                   itemType="https://schema.org/Question"
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                    onClick={() => toggleFaq(idx)}
                     className="seo-faq-trigger"
-                    aria-expanded={openFaq === idx}
+                    aria-expanded={isOpen}
                   >
                     <span itemProp="name">{faq.question}</span>
                     <ChevronDown size={20} className="seo-faq-chevron" />
@@ -159,14 +169,15 @@ export default function SEODynamicContent({ category, city, overviewHtml, faqs, 
                     itemScope 
                     itemProp="acceptedAnswer" 
                     itemType="https://schema.org/Answer"
-                    style={{ display: openFaq === idx ? 'block' : 'none' }}
+                    style={{ display: isOpen ? 'block' : 'none' }}
                   >
                     <div className="seo-faq-content" itemProp="text">
                       {faq.answer}
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}

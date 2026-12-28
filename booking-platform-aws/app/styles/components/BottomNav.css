@@ -20,8 +20,6 @@
   align-items: stretch;
   justify-content: space-around;
   background: #1C1A1E !important;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-radius: 16px 16px 0 0;
   border-top: 1px solid rgba(216, 196, 183, 0.18);
   height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;

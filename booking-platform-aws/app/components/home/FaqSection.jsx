@@ -10,8 +10,17 @@ export default function FaqSection({
   title = "Frequently Asked Questions",
   titleGradient = false
 }) {
-  const [openFaq, setOpenFaq] = useState(0)
+  const [openFaqs, setOpenFaqs] = useState(() => new Set([0]))
   const [showAll, setShowAll] = useState(false)
+
+  const toggleFaq = (index) => {
+    setOpenFaqs((prev) => {
+      const next = new Set(prev)
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
+      return next
+    })
+  }
 
   const schema = {
     "@context": "https://schema.org",
@@ -27,9 +36,6 @@ export default function FaqSection({
   };
 
   const handleToggleShowAll = () => {
-    if (showAll && openFaq >= 2) {
-      setOpenFaq(0)
-    }
     setShowAll(!showAll)
   }
 
@@ -48,7 +54,7 @@ export default function FaqSection({
         <div className="hp-faq-list">
           <AnimatePresence initial={false}>
             {displayedFaqs.map((item, index) => {
-              const active = openFaq === index
+              const active = openFaqs.has(index)
               return (
                 <motion.div
                   key={item.q}
@@ -59,7 +65,7 @@ export default function FaqSection({
                   transition={{ duration: 0.25 }}
                   layout
                 >
-                  <button type="button" onClick={() => setOpenFaq(active ? -1 : index)} style={{ color: '#f8fafc' }}>
+                  <button type="button" onClick={() => toggleFaq(index)} style={{ color: '#f8fafc' }}>
                     <span>{item.q}</span>
                     <motion.strong
                       animate={{ rotate: active ? 45 : 0 }}

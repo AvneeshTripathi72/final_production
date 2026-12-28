@@ -421,14 +421,17 @@ export default function SEOLandingHero({
     }
   }, []);
 
-  // Center the Most Popular pricing card on mount for mobile viewports
+  // Center the Most Popular pricing card on mount for mobile viewports (rAF-throttled to avoid forced reflows)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const grid = pricingGridRef.current;
     if (!grid) return;
 
+    const mq = window.matchMedia('(max-width: 768px)');
+    let rafId = null;
+
     const centerPopularCard = () => {
-      if (window.innerWidth > 768) return;
+      if (!mq.matches) return;
       const popularIdx = budgetTiers.findIndex(t => t.isPopular);
       const targetIdx = popularIdx >= 0 ? popularIdx : 1;
       const cards = grid.querySelectorAll('.seo-tier-card');
@@ -441,21 +444,17 @@ export default function SEOLandingHero({
       }
     };
 
-    // Run after paint and after layout stabilizes
-    centerPopularCard();
-    const t1 = setTimeout(centerPopularCard, 100);
-    const t2 = setTimeout(centerPopularCard, 350);
+    rafId = window.requestAnimationFrame(centerPopularCard);
 
     const handleResize = () => {
-      if (window.innerWidth <= 768) {
-        centerPopularCard();
-      }
+      if (!mq.matches) return;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(centerPopularCard);
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
     };
   }, [budgetTiers]);

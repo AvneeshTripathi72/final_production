@@ -17,8 +17,9 @@ export default function TopOfferAnnouncementStrip() {
 
   const hasFiredViewRef = useRef(false);
 
-  // 1. Fetch live admin configuration via shared session cache (eliminates duplicate API hits)
+  // 1. Fetch live admin configuration via shared session cache (desktop only; strip is hidden on mobile <= 768px)
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) return;
     getDiwaliOfferSettings()
       .then(data => {
         if (data) {
@@ -55,6 +56,7 @@ export default function TopOfferAnnouncementStrip() {
 
   // 3. Scroll effect: as user scrolls down, ad bar scrolls up out of view, while navbar stays pinned at top
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) return;
     if (!isVisible) {
       const header = document.getElementById('unified-header');
       if (header) {

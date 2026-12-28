@@ -23,6 +23,7 @@
   position: relative;
   width: 100%;
   min-height: 85vh;
+  min-height: 85svh;
   padding: 24px 20px 50px;
   max-width: 100vw !important;
   box-sizing: border-box !important;
