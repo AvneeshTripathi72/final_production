@@ -115,29 +115,57 @@ export default function MainSiteArtistOnboardingPage() {
           <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, fontFamily: 'Georgia, serif' }}>
             Artist Registration
           </h1>
-          <button
-            type="button"
-            onClick={(e) => {
-              const btn = e.currentTarget;
-              if (typeof window !== 'undefined' && navigator.clipboard) {
-                navigator.clipboard.writeText(window.location.href);
-                btn.textContent = 'Copied!';
-                setTimeout(() => { btn.textContent = 'Copy Form Link'; }, 2000);
-              }
-            }}
-            style={{
-              padding: '7px 12px',
-              borderRadius: '8px',
-              border: '1px solid rgba(255,255,255,0.18)',
-              background: 'rgba(255,255,255,0.08)',
-              color: '#f8fafc',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Copy Form Link
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={(e) => {
+                const btn = e.currentTarget;
+                if (typeof window !== 'undefined' && navigator.clipboard) {
+                  navigator.clipboard.writeText(window.location.href);
+                  btn.textContent = 'Copied!';
+                  setTimeout(() => { btn.textContent = 'Copy Form Link'; }, 2000);
+                }
+              }}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#f8fafc',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Copy Form Link
+            </button>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  if (window.history.length > 1) window.history.back();
+                  else window.location.href = '/';
+                }
+              }}
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#f8fafc',
+                fontSize: '18px',
+                lineHeight: 1,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              ×
+            </button>
+          </div>
         </div>
         <p style={{ margin: '8px 0 22px', fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5 }}>
           Register your performer profile to get verified bookings with zero agency markup.
