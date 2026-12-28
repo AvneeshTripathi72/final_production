@@ -230,31 +230,29 @@ function BrowseArtistsContent() {
         </div>
       </div>
       <ArtistFilters onFilterChange={setFilters} />
-      {(() => {
-        const displayedArtists = filteredArtists.filter((a: any) => {
-          if (profileStatusFilter === 'all') return true;
-          const isComplete = Boolean(
-            (a.completion_percentage && a.completion_percentage >= 80) ||
-            (a.name && a.category && a.city && a.city !== 'India')
-          );
-          return profileStatusFilter === 'complete' ? isComplete : !isComplete;
-        });
-        return (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-              <div>
-                <span className="font-semibold">{displayedArtists.length}</span> artists found
-              </div>
-              <select
-                value={profileStatusFilter}
-                onChange={(e) => setProfileStatusFilter(e.target.value as 'all' | 'complete' | 'pending')}
-                className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
-              >
-                <option value="all">All Profiles</option>
-                <option value="complete">Complete Profile</option>
-                <option value="pending">Pending Profile</option>
-              </select>
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
+        <div>
+          <span className="font-semibold">
+            {filteredArtists.filter((a: any) => {
+              if (profileStatusFilter === 'all') return true;
+              const isComplete = Boolean(
+                (a.completion_percentage && a.completion_percentage >= 80) ||
+                (a.name && a.category && a.city && a.city !== 'India')
+              );
+              return profileStatusFilter === 'complete' ? isComplete : !isComplete;
+            }).length}
+          </span> artists found
+        </div>
+        <select
+          value={profileStatusFilter}
+          onChange={(e) => setProfileStatusFilter(e.target.value as 'all' | 'complete' | 'pending')}
+          className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
+        >
+          <option value="all">All Profiles</option>
+          <option value="complete">Complete Profile</option>
+          <option value="pending">Pending Profile</option>
+        </select>
+      </div>
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">
           <div className="w-10 h-10 rounded-lg bg-sky-600 flex items-center justify-center shadow-sm">
