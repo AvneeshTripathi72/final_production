@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import React, { useState, useEffect, useRef } from 'react';
+const ArtistOnboardingModal = dynamic(() => import('@/app/artist-onboarding/page'), { ssr: false });
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/app/contexts/ThemeContext';
@@ -44,6 +45,7 @@ export default function Nav() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [artistModalOpen, setArtistModalOpen] = useState(false);
 
   const searchRef = useRef(null);
   const scrolled = useScrolled(20);
@@ -137,7 +139,11 @@ export default function Nav() {
             </button>
             <a
               href="/artist-onboarding"
-              onClick={() => trackArtistCtaClick('desktop_top_nav')}
+              onClick={(e) => {
+                e.preventDefault();
+                trackArtistCtaClick('desktop_top_nav');
+                setArtistModalOpen(true);
+              }}
               className="lux-nav-register-btn"
               aria-label="Are you an Artist? Join Magnevents"
               style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
@@ -156,6 +162,7 @@ export default function Nav() {
         </div>
       </nav>
 
+      {artistModalOpen && <ArtistOnboardingModal onClose={() => setArtistModalOpen(false)} />}
       <MobilePanel
         isOpen={menuOpen}
         onClose={() => setMenuOpen(false)}
