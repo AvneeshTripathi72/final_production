@@ -243,15 +243,26 @@ function BrowseArtistsContent() {
             }).length}
           </span> artists found
         </div>
-        <select
-          value={profileStatusFilter}
-          onChange={(e) => setProfileStatusFilter(e.target.value as 'all' | 'complete' | 'pending')}
-          className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
-        >
-          <option value="all">All Profiles</option>
-          <option value="complete">Complete Profile</option>
-          <option value="pending">Pending Profile</option>
-        </select>
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          {[
+            { id: 'all', label: 'All Profiles' },
+            { id: 'complete', label: 'Complete' },
+            { id: 'pending', label: 'Pending' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setProfileStatusFilter(tab.id as 'all' | 'complete' | 'pending')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                profileStatusFilter === tab.id
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">
