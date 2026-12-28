@@ -96,6 +96,7 @@ export default function EmailsPage() {
 function EmailsContent() {
   const { confirmAction } = useConfirm();
   const [emails, setEmails] = useState<any[]>([]);
+  const [visibleCount, setVisibleCount] = useState(200);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
@@ -118,10 +119,10 @@ function EmailsContent() {
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 5000 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', includeBody: false }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to load emails.');
+      if (!res.ok) throw new Error(json.error?.message || json.error || 'Failed to load emails.');
       let rows: any[] = Array.isArray(json.data) ? json.data : [];
       if (filterType !== 'all') {
         rows = rows.filter((r) => r.email_type === filterType);
@@ -131,7 +132,10 @@ function EmailsContent() {
         rows = rows.filter((r) =>
           (r.recipient_email || '').toLowerCase().includes(q) ||
           (r.subject || '').toLowerCase().includes(q) ||
-          (r.email_type || '').toLowerCase().includes(q)
+          (r.email_type || '').toLowerCase().includes(q) ||
+          (r.client_name || '').toLowerCase().includes(q) ||
+          (r.client_email || '').toLowerCase().includes(q) ||
+          (r.client_phone || '').toLowerCase().includes(q)
         );
       }
       rows.sort((a, b) => {
@@ -139,7 +143,8 @@ function EmailsContent() {
         const tb = new Date(b.sent_at || b.created_at || 0).getTime();
         return sortOrder === 'asc' ? ta - tb : tb - ta;
       });
-      setEmails(rows.slice(0, 150));
+      setEmails(rows);
+      setVisibleCount(200);
     } catch (error: any) {
       toast({
         variant: 'destructive',
