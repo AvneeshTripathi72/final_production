@@ -92,7 +92,7 @@ export default function MainSiteArtistOnboardingPage() {
         WebkitBackdropFilter: 'blur(14px)',
         color: '#ffffff',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
         padding: '32px 16px',
         fontFamily: 'system-ui, -apple-system, sans-serif',
@@ -102,6 +102,7 @@ export default function MainSiteArtistOnboardingPage() {
         style={{
           width: '100%',
           maxWidth: '620px',
+          margin: 'auto',
           background: 'rgba(28, 14, 21, 0.78)',
           backdropFilter: 'blur(18px)',
           WebkitBackdropFilter: 'blur(18px)',
