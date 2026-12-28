@@ -499,7 +499,26 @@ export async function POST(req) {
     const emailPass = process.env.EMAIL_PASS || '';
     const adminRecipient = process.env.ADMIN_ALERT_EMAIL || smtpUser;
 
-    if (smtpUser && emailPass) {
+    const ALLOWED_EMAIL_CITY_KEYWORDS = [
+      // Delhi + ~350 km radius
+      'delhi', 'new delhi', 'ncr', 'noida', 'greater noida', 'gurgaon', 'gurugram', 'faridabad', 'ghaziabad',
+      'meerut', 'agra', 'jaipur', 'alwar', 'chandigarh', 'mohali', 'panchkula', 'panipat', 'sonipat',
+      'rohtak', 'karnal', 'kurukshetra', 'ambala', 'hisar', 'mathura', 'vrindavan', 'haridwar', 'rishikesh',
+      'dehradun', 'mussoorie', 'moradabad', 'bareilly', 'aligarh', 'bhiwadi', 'rewari', 'palwal',
+      'bahadurgarh', 'muzaffarnagar', 'saharanpur', 'roorkee', 'bharatpur', 'patiala',
+      // Mumbai + ~250 km radius
+      'mumbai', 'navi mumbai', 'thane', 'kalyan', 'dombivli', 'vasai', 'virar', 'mira', 'bhayandar',
+      'panvel', 'pune', 'pimpri', 'chinchwad', 'nashik', 'lonavala', 'alibag', 'surat', 'vapi', 'daman',
+      'igatpuri', 'karjat', 'mahabaleshwar', 'panchgani', 'satara', 'bhiwandi', 'ulhasnagar', 'ambernath',
+      'badlapur', 'palghar', 'boisar', 'valsad', 'navsari',
+      // Lucknow & nearby
+      'lucknow', 'kanpur', 'ayodhya', 'barabanki', 'unnao', 'raebareli', 'sitapur',
+    ];
+    const locLower = String(data.location || '').toLowerCase();
+    const isTargetCityForEmail = ALLOWED_EMAIL_CITY_KEYWORDS.some((kw) => locLower.includes(kw));
+    const shouldSendMainEmail = Boolean(leadClassification?.isAd || isTargetCityForEmail);
+
+    if (smtpUser && emailPass && shouldSendMainEmail) {
       try {
         const transporter = nodemailer.createTransport({
           service: 'gmail',
