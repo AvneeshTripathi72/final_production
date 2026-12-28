@@ -79,11 +79,27 @@ export async function queryItems(table, params) {
 }
 
 export async function scanItems(table, params = {}) {
-  const res = await dynamoClient.send(
-    new ScanCommand({
+  const { Limit, ExclusiveStartKey, ...rest } = params;
+  const hasLimit = typeof Limit === "number" && Limit > 0;
+  const items = [];
+  let lastKey = ExclusiveStartKey;
+
+  do {
+    const commandParams = {
       TableName: tableName(table),
-      ...params,
-    })
-  );
-  return res.Items || [];
+      ...rest,
+      ...(hasLimit ? { Limit: Math.max(1, Limit - items.length) } : {}),
+      ...(lastKey ? { ExclusiveStartKey: lastKey } : {}),
+    };
+    const res = await dynamoClient.send(new ScanCommand(commandParams));
+    if (res.Items?.length) {
+      items.push(...res.Items);
+    }
+    lastKey = res.LastEvaluatedKey;
+    if (hasLimit && items.length >= Limit) {
+      return items.slice(0, Limit);
+    }
+  } while (lastKey);
+
+  return items;
 }

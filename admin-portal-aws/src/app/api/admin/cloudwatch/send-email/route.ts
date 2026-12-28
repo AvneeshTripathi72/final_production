@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-import { createClient } from '@supabase/supabase-js';
+import { logEmailToDynamo } from '@/lib/aws/emailLogs';
 import {
   buildCloudWatchEmailReport,
   getCloudWatchTelemetry,
@@ -72,24 +72,16 @@ export async function POST(req: Request) {
       html,
     });
 
-    // Best-effort log entry in emails table for Admin Email Logs visibility
+    // Best-effort log entry in DynamoDB for Admin Email Logs visibility
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-      const supabaseKey =
-        process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-      if (supabaseUrl && supabaseKey) {
-        const sb = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
-        await sb.from('emails').insert([
-          {
-            recipient_email: recipient,
-            subject,
-            body: html,
-            email_type: 'custom',
-            status: 'sent',
-            sent_at: new Date().toISOString(),
-          },
-        ]);
-      }
+      await logEmailToDynamo({
+        recipient_email: recipient,
+        subject,
+        body: html,
+        email_type: 'custom',
+        status: 'sent',
+        sent_at: new Date().toISOString(),
+      });
     } catch {
       // Non-blocking audit log
     }

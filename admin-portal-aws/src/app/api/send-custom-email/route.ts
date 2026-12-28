@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@database/connection/supabase-admin';
 import nodemailer from 'nodemailer';
+import { logEmailToDynamo } from '@/lib/aws/emailLogs';
 
 export async function POST(req: Request) {
   try {
@@ -177,16 +178,15 @@ export async function POST(req: Request) {
       else if (newStatus === 'cancelled') logType = 'reject';
       else if (newStatus === 'confirmed') logType = 'approve';
 
-      await serverSupabase.from('emails')
-        .insert([{
-          booking_id: bookingId,
-          recipient_email: to,
-          subject: subject,
-          body: htmlBody,
-          email_type: logType,
-          status: emailStatus,
-          sent_at: new Date().toISOString()
-        }]);
+      await logEmailToDynamo({
+        booking_id: bookingId,
+        recipient_email: to,
+        subject: subject,
+        body: htmlBody,
+        email_type: logType,
+        status: emailStatus,
+        sent_at: new Date().toISOString(),
+      });
     } catch (dbErr) {
       console.error("Failed to log email to database:", dbErr);
     }

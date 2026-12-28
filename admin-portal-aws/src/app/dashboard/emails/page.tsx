@@ -296,10 +296,10 @@ ${plainTextBody}`;
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', includeBody: true }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      if (!res.ok) throw new Error(json.error?.message || json.error || 'Failed to fetch emails.');
       const startMs = start.getTime();
       const endMs = end.getTime();
       const data = (Array.isArray(json.data) ? json.data : [])
@@ -334,10 +334,10 @@ ${plainTextBody}`;
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', includeBody: true }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      if (!res.ok) throw new Error(json.error?.message || json.error || 'Failed to fetch emails.');
       const startMs = start.getTime();
       const endMs = end.getTime();
       const data = (Array.isArray(json.data) ? json.data : [])
@@ -369,10 +369,10 @@ ${plainTextBody}`;
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ table: 'emails', action: 'select', limit: 1000 }),
+        body: JSON.stringify({ table: 'emails', action: 'select', includeBody: true }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to fetch emails.');
+      if (!res.ok) throw new Error(json.error?.message || json.error || 'Failed to fetch emails.');
       const data = (Array.isArray(json.data) ? json.data : [])
         .filter((r: any) => exportFilterType === 'all' || r.email_type === exportFilterType)
         .sort((a: any, b: any) => new Date(b.sent_at || b.created_at || 0).getTime() - new Date(a.sent_at || a.created_at || 0).getTime());
@@ -431,9 +431,16 @@ ${plainTextBody}`;
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">Email Logs</h1>
-          <p className="text-sm font-medium text-slate-500">View all automated and custom emails sent by the system.</p>
+          <p className="text-sm font-medium text-slate-500">
+            View all automated and custom emails sent by the system.
+            {!loading && emails.length > 0 && (
+              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                {emails.length} total
+              </span>
+            )}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl shadow-sm">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Type:</span>
             <select
@@ -463,6 +470,14 @@ ${plainTextBody}`;
               <option value="asc">Oldest First</option>
             </select>
           </div>
+          <button
+            onClick={fetchEmails}
+            disabled={loading}
+            className="h-9 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-[0.1em] hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
           <button
             onClick={() => { setExportMode('select'); setExportModalOpen(true); }}
             className="group h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 border border-emerald-400 text-white text-[11px] font-black uppercase tracking-[0.1em] hover:shadow-lg hover:shadow-emerald-200/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 shadow-sm"
@@ -517,9 +532,11 @@ ${plainTextBody}`;
           </div>
         ) : (
           <div className="flex flex-col">
-            {emails.map((email, index) => {
-              const dateStr = format(new Date(email.sent_at), 'MMM d, yyyy');
-              const prevDateStr = index > 0 ? format(new Date(emails[index - 1].sent_at), 'MMM d, yyyy') : null;
+            {emails.slice(0, visibleCount).map((email, index, visibleRows) => {
+              const emailDate = new Date(email.sent_at || email.created_at || 0);
+              const dateStr = Number.isNaN(emailDate.getTime()) ? 'Unknown Date' : format(emailDate, 'MMM d, yyyy');
+              const prevEmailDate = index > 0 ? new Date(visibleRows[index - 1].sent_at || visibleRows[index - 1].created_at || 0) : null;
+              const prevDateStr = prevEmailDate && !Number.isNaN(prevEmailDate.getTime()) ? format(prevEmailDate, 'MMM d, yyyy') : (index > 0 ? 'Unknown Date' : null);
               const showHeader = dateStr !== prevDateStr;
               return (
                 <div key={email.id} className="flex flex-col">
@@ -599,13 +616,34 @@ ${plainTextBody}`;
                       )}
                       <p className="text-xs text-slate-500 flex items-center justify-end gap-1.5 font-medium">
                         <Clock size={12} className="text-slate-400" />
-                        {format(new Date(email.sent_at), 'h:mm a')}
+                        {Number.isNaN(emailDate.getTime()) ? '--' : format(emailDate, 'h:mm a')}
                       </p>
                     </div>
                   </div>
                 </div>
               );
             })}
+            {emails.length > visibleCount && (
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-slate-500">
+                  Showing {visibleCount} of {emails.length} emails
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setVisibleCount((prev) => prev + 200)}
+                    className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition-colors shadow-sm"
+                  >
+                    Load 200 More
+                  </button>
+                  <button
+                    onClick={() => setVisibleCount(emails.length)}
+                    className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition-colors shadow-sm"
+                  >
+                    Show All ({emails.length})
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
