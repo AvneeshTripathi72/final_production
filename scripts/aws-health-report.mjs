@@ -211,20 +211,93 @@ async function main() {
   const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:898123863632:magnevents-health-alerts';
   const useSmtp = process.env.USE_SMTP_HEALTH_REPORT === 'true';
 
+  const overallVerdict = isCritical
+    ? `ACTION REQUIRED (${issues.length} critical issue${issues.length === 1 ? '' : 's'})`
+    : ramPct >= 75 || diskPct >= 75
+      ? 'HEALTHY WITH WARNINGS (Monitor resource usage)'
+      : 'ALL SYSTEMS HEALTHY';
+
+  const ramNote =
+    ramPct >= 85
+      ? 'High memory pressure - check PM2 memory usage'
+      : ramPct >= 75
+        ? 'Elevated memory - keep an eye on Node heap'
+        : 'Normal headroom available';
+  const diskNote =
+    diskPct >= 85
+      ? 'Low disk space - prune logs/build cache'
+      : diskPct >= 75
+        ? 'Moderate disk usage'
+        : 'Plenty of free space';
+
+  let pm2PlainRows = [];
+  try {
+    const procs = JSON.parse(run('pm2 jlist'));
+    pm2PlainRows = procs.map((p) => {
+      const st = (p.pm2_env?.status || 'unknown').toUpperCase();
+      const memMb = Math.round((p.monit?.memory ?? 0) / 1024 / 1024);
+      const cpu = p.monit?.cpu ?? 0;
+      const restarts = p.pm2_env?.restart_time ?? 0;
+      const name = String(p.name || 'service').padEnd(18);
+      return `  ${name} ${st.padEnd(8)} CPU: ${String(cpu).padStart(3)}% | RAM: ${String(memMb).padStart(4)} MB | Restarts: ${restarts}`;
+    });
+  } catch {
+    pm2PlainRows = ['  Unable to read PM2 process list'];
+  }
+
+  const crawlerCount = crawlerHits
+    ? crawlerHits.split('\n').filter(Boolean).length
+    : 0;
+
   const summaryLines = [
-    `${isCritical ? 'CRITICAL ALERT' : 'ALL SYSTEMS HEALTHY'} - Magnevents AWS Health Report`,
-    `Time: ${istTime} IST`,
-    `Region: ${REGION}`,
-    `Uptime: ${uptime} | Load: ${loadAvg}`,
-    `RAM: ${mem} (${ramLvl.toUpperCase()})`,
-    `Disk: ${disk} (${diskLvl.toUpperCase()}) | Nginx: ${nginxStatus}`,
-    `DynamoDB: Used ${ddbUsedMb} MB | Free ${ddbFreeGb} GB / 25 GB`,
+    '================================================================',
+    '  MAGNEVENTS AWS HEALTH REPORT',
+    `  Status : ${overallVerdict}`,
+    `  Time   : ${istTime} IST`,
+    `  Region : ${REGION}`,
+    '================================================================',
+    '',
+    '1. EXECUTIVE SUMMARY',
+    '----------------------------------------------------------------',
+    `  • Overall Status : ${overallVerdict}`,
+    `  • Web Server     : Nginx is ${nginxStatus.toUpperCase()}`,
+    `  • EC2 Uptime     : ${uptime}`,
+    `  • Load Average   : ${loadAvg} (1m, 5m, 15m)`,
+    `  • RAM Usage      : ${mem} [${ramLvl.toUpperCase()}] - ${ramNote}`,
+    `  • Disk Usage     : ${disk} [${diskLvl.toUpperCase()}] - ${diskNote}`,
+    '',
+    '2. PM2 SERVICES',
+    '----------------------------------------------------------------',
+    ...(pm2PlainRows.length ? pm2PlainRows : ['  No PM2 services reported']),
+    '',
+    '3. DYNAMODB FREE TIER USAGE',
+    '----------------------------------------------------------------',
+    `  • Storage Used   : ${ddbUsedMb} MB`,
+    `  • Free Remaining : ${ddbFreeGb} GB / 25 GB`,
+    '',
+    '4. CRAWLER & TRAFFIC SNAPSHOT',
+    '----------------------------------------------------------------',
+    `  • Recent Bot Hits: ${crawlerCount} entries (last 10 matched lines in Nginx log)`,
     '',
     ...(isCritical
-      ? [`Critical Issues (${issues.length}):`, ...issues.map((i) => `- ${i}`), '']
-      : ['All checked services are healthy.', '']),
-    ...(topIps ? ['Top Requesting IPs (Nginx):', topIps, ''] : []),
-    ...(pm2Err ? ['Recent PM2 Error Logs:', pm2Err, ''] : []),
+      ? [
+          '5. CRITICAL ISSUES & DIAGNOSTICS',
+          '----------------------------------------------------------------',
+          ...issues.map((i) => `  [!] ${i}`),
+          '',
+          ...(topIps ? ['  Top Requesting IPs (Nginx):', ...topIps.split('\n').map((l) => `    ${l}`), ''] : []),
+          ...(pm2Err ? ['  Recent PM2 Error Logs:', ...pm2Err.split('\n').map((l) => `    ${l}`), ''] : []),
+        ]
+      : [
+          '5. RECOMMENDATIONS',
+          '----------------------------------------------------------------',
+          '  • No action needed right now. All monitored checks passed.',
+          '',
+        ]),
+    '================================================================',
+    '  Sent via AWS SNS (ap-south-1) • Each report uses a unique',
+    '  timestamped subject so Gmail keeps alerts separate.',
+    '================================================================',
   ];
   const plainMessage = summaryLines.join('\n');
 
