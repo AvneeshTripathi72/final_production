@@ -6,12 +6,13 @@ import FadeSection from '@/app/components/common/FadeSection';
 import Stars from '@/app/components/common/Stars';
 import { formatINR } from '@helpers/formatters';
 import { useCachedHomeData } from '@/app/utils/homeCacheManager';
-import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 function formatTopArtist(topArtist) {
   if (!topArtist) return null;
+  const displayName = formatArtistDisplayName(topArtist);
   return {
-    name: topArtist.public_alias,
+    name: displayName,
     public_alias: topArtist.public_alias,
     alias: topArtist.public_alias,
     image: topArtist.cover_image_url || topArtist.artist_images?.[0]?.image_url || '/assets/home/photos/lux-singer-session.webp',

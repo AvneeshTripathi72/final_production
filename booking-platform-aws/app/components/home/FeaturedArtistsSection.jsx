@@ -11,7 +11,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Stars from "@/app/components/common/Stars";
 import { useCachedHomeData } from "@/app/utils/homeCacheManager";
-import { getCanonicalArtistSlug } from "@/app/utils/nameFormatter";
+import { formatArtistDisplayName, getCanonicalArtistSlug } from "@/app/utils/nameFormatter";
 
 const parseCategory = (artist) => {
   const cat = artist.subCategory || artist.category || "Performer";
@@ -89,7 +89,7 @@ function FeaturedArtistsSection() {
     artist_no: artist.artist_no,
     public_alias: artist.public_alias,
     alias: artist.public_alias,
-    name: artist.public_alias,
+    name: formatArtistDisplayName(artist),
     slug: artist.slug,
     category: artist.category,
     subCategory: artist.sub_category,
