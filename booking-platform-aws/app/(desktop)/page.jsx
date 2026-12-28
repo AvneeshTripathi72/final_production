@@ -1,16 +1,18 @@
+import dynamic from 'next/dynamic'
 import HeroSection from '@/app/components/home/HeroSection'
 import HeroVideosSection from '@/app/components/home/HeroVideosSection'
 import TopPerformerSection from '@/app/components/home/TopPerformerSection'
 import FeaturedArtistsSection from '@/app/components/home/FeaturedArtistsSection'
 import { OccasionsSection } from '@/app/components/home/HomeSeoSections'
-import WhyChooseSection from '@/app/components/home/WhyChooseSection'
-import HowToBookSection from '@/app/components/home/HowToBookSection'
-import TestimonialsSection from '@/app/components/home/TestimonialsSection'
-import FaqSection from '@/app/components/home/FaqSection'
-import ContactSection from '@/app/components/home/ContactSection'
-import SeoCardsSection from '@/app/components/home/SeoCardsSection'
 import SectionDivider from '@/app/components/common/SectionDivider'
 import '@/app/styles/pages/HomePage.css'
+
+const WhyChooseSection = dynamic(() => import('@/app/components/home/WhyChooseSection'))
+const HowToBookSection = dynamic(() => import('@/app/components/home/HowToBookSection'))
+const TestimonialsSection = dynamic(() => import('@/app/components/home/TestimonialsSection'))
+const FaqSection = dynamic(() => import('@/app/components/home/FaqSection'))
+const ContactSection = dynamic(() => import('@/app/components/home/ContactSection'))
+const SeoCardsSection = dynamic(() => import('@/app/components/home/SeoCardsSection'))
 
 export const metadata = {
   title: 'Book Singer Online | Live Singers, Bands & DJs for Events | Magnevents',
