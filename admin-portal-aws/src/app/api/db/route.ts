@@ -154,6 +154,34 @@ export async function POST(req: NextRequest) {
       items = items.map((item: any) => normalizeArtistRecord(item));
     }
 
+    if (dynamoTable === 'bookings') {
+      const rawArtists = await scanItems('artists', {});
+      const artistMap = new Map<string, any>();
+      for (const a of rawArtists) {
+        const norm = normalizeArtistRecord(a);
+        if (norm.id) artistMap.set(String(norm.id), norm);
+        if (norm.slug) artistMap.set(String(norm.slug).toLowerCase(), norm);
+        if (norm.public_code) artistMap.set(String(norm.public_code).toLowerCase(), norm);
+      }
+      items = items.map((b: any) => {
+        const aid = b.artist_id || b.artistId || b.artistSlug || '';
+        const matched = artistMap.get(String(aid)) || artistMap.get(String(aid).toLowerCase()) || null;
+        if (matched && !b.artists) {
+          return {
+            ...b,
+            artists: {
+              id: matched.id,
+              name: matched.name,
+              profile_image: matched.profile_image,
+              is_trending: matched.is_trending,
+              is_artist_of_month: matched.is_artist_of_month,
+            },
+          };
+        }
+        return b;
+      });
+    }
+
     // Apply simple equality filters if provided
     if (Array.isArray(filters) && filters.length > 0) {
       items = items.filter((item: any) =>
