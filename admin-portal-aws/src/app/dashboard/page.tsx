@@ -1441,9 +1441,10 @@ export default function DashboardOverview() {
                   }}
                 />
               )}
-              {selectedArtist?.artist_images?.[0]?.image_url ? (
+              {(selectedArtist?.artist_images?.[0]?.image_url || selectedArtist?.profile_image || selectedArtist?.avatarUrl) ? (
                 <img
-                  src={selectedArtist.artist_images[0].image_url}
+                  src={resolveMediaUrl(selectedArtist?.artist_images?.[0]?.image_url || selectedArtist?.profile_image || selectedArtist?.avatarUrl)}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://d2yhj5guownair.cloudfront.net/assets/home/profile/featured-harshit-jeqa.png'; }}
                   alt={selectedArtist.name}
                   className="relative z-10 w-full h-full object-contain"
                 />
