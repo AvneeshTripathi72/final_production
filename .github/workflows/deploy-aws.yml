@@ -82,10 +82,11 @@ jobs:
             npm install
             NODE_OPTIONS="--max-old-space-size=1536" npm run build
 
-            # Remove stale, errored, or npm-wrapped PM2 entries so Next.js runs directly
+            # Remove stale, errored, legacy -aws, or npm-wrapped PM2 entries so Next.js runs directly under root PM2
             pm2 delete "$NAME" >/dev/null 2>&1 || true
+            pm2 delete "${NAME}-aws" >/dev/null 2>&1 || true
             if [ -S /home/ubuntu/.pm2/rpc.sock ]; then
-              su - ubuntu -c "pm2 delete '$NAME' && pm2 save" >/dev/null 2>&1 || true
+              su - ubuntu -c "pm2 delete '$NAME' >/dev/null 2>&1 || true; pm2 delete '${NAME}-aws' >/dev/null 2>&1 || true; pm2 save >/dev/null 2>&1 || true" || true
             fi
 
             # Free any orphaned listener still holding the port
