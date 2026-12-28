@@ -1,8 +1,13 @@
 import { cache } from 'react';
+import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { supabasePublic } from '@/app/utils/supabasePublic';
 import { scanItems } from '@/lib/aws/dynamo';
+import { dynamoClient } from '@/lib/aws/index';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import { sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
+
+const PUBLIC_BOOKING_TABLE =
+  process.env.DYNAMODB_PUBLIC_BOOKING_TABLE || 'magnevents-public-booking';
 
 const CLOUDFLARE_BASE =
   process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL ||
@@ -12,6 +17,22 @@ function constructCloudflareUrl(url) {
   if (!url) return '';
   if (url.startsWith('http')) return url;
   return `${CLOUDFLARE_BASE}${url}/watch`;
+}
+
+async function fetchPublicBookingArtist(artistId) {
+  if (!artistId) return null;
+  try {
+    const res = await dynamoClient.send(
+      new GetCommand({
+        TableName: PUBLIC_BOOKING_TABLE,
+        Key: { PK: `ARTIST#${artistId}`, SK: 'PUBLIC_PROFILE' },
+      })
+    );
+    return res.Item || null;
+  } catch (err) {
+    console.error('[artistProfileData] public-booking lookup error:', err?.message || err);
+    return null;
+  }
 }
 
 /**
@@ -34,10 +55,33 @@ export const getCachedArtistProfile = cache(async (rawId) => {
         .replace(/^-|-$/g, '');
       return aliasSlug && target.startsWith(aliasSlug);
     });
-    const raw =
+    let raw =
       matched ||
       (await findArtistBySlugOrId(supabasePublic, rawId)) ||
       (allArtists && allArtists.length > 0 ? allArtists[0] : null);
+
+    if (
+      raw?.id &&
+      !raw.video_url &&
+      !raw.cloudflare_video_url &&
+      !(Array.isArray(raw.youtube_links) && raw.youtube_links.length > 0)
+    ) {
+      const pub = await fetchPublicBookingArtist(raw.id);
+      if (pub) {
+        raw = {
+          ...raw,
+          video_url: raw.video_url || pub.video_url || pub.youtube_url || '',
+          cloudflare_video_url: raw.cloudflare_video_url || pub.cloudflare_video_url || '',
+          youtube_links:
+            Array.isArray(raw.youtube_links) && raw.youtube_links.length > 0
+              ? raw.youtube_links
+              : Array.isArray(pub.youtube_links)
+                ? pub.youtube_links
+                : [],
+        };
+      }
+    }
+
     return sanitizePublicArtistRow(raw);
   } catch (err) {
     console.error('[artistProfileData] getCachedArtistProfile error:', err?.message || err);
@@ -86,14 +130,24 @@ export async function fetchArtistStageVideos(artist) {
 
   if (dbVids.length > 0) {
     allVids.push(...dbVids);
-  } else if (artist.video_url) {
-    const ytUrls = artist.video_url
-      .split(',')
-      .map((u) => u.trim())
-      .filter(Boolean);
-    ytUrls.forEach((url, idx) => {
-      allVids.push({ id: `yt-${idx}`, video_url: url });
-    });
+  } else {
+    const fallbackUrl = artist.video_url || artist.youtube_url || '';
+    if (fallbackUrl) {
+      const ytUrls = String(fallbackUrl)
+        .split(',')
+        .map((u) => u.trim())
+        .filter(Boolean);
+      ytUrls.forEach((url, idx) => {
+        allVids.push({ id: `yt-${idx}`, video_url: url });
+      });
+    } else if (Array.isArray(artist.youtube_links) && artist.youtube_links.length > 0) {
+      artist.youtube_links
+        .map((u) => (typeof u === 'string' ? u.trim() : u?.url || ''))
+        .filter(Boolean)
+        .forEach((url, idx) => {
+          allVids.push({ id: `yt-link-${idx}`, video_url: url });
+        });
+    }
   }
 
   return allVids;
