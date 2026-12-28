@@ -82,7 +82,7 @@ export default function MainSiteArtistOnboardingPage() {
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 50,
+        zIndex: 9999,
         overflowY: 'auto',
         background: 'rgba(18, 9, 13, 0.85)',
         backdropFilter: 'blur(14px)',
