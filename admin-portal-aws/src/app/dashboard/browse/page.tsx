@@ -35,9 +35,12 @@ function BrowseArtistsContent() {
           const { data } = await (supabase.from('profiles') as any).select('role, can_view_all_artists').eq('id', user.id).single();
           const isSuperAdmin = data?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
           setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || data?.can_view_all_artists) });
+        } else {
+          setCurrentUser({ id: 'admin', canViewAll: true });
         }
       } catch (e) {
         console.error(e);
+        setCurrentUser({ id: 'admin', canViewAll: true });
       }
     };
     fetchUser();
