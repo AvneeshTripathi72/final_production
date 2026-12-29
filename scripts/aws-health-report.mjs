@@ -208,7 +208,7 @@ async function main() {
 
   const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
   const uniqueSubject = `${subjectPrefix} Magnevents Health - ${istTime} IST`.slice(0, 99);
-  const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:898123863632:magnevents-health-alerts';
+  const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:051383283274:magnevents-health-alerts';
   const useSns = process.env.USE_SNS_HEALTH_REPORT === 'true';
 
   const overallVerdict = isCritical
