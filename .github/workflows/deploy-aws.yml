@@ -26,12 +26,12 @@ jobs:
         run: |
           set -e
           tar --exclude="node_modules" --exclude=".next" --exclude=".git" -czf /tmp/maws.tar.gz booking-platform-aws admin-portal-aws artist-portal-aws database
-          aws s3 cp /tmp/maws.tar.gz s3://magnevents-media-in/deploy/maws.tar.gz --region ap-south-1
+          aws s3 cp /tmp/maws.tar.gz s3://magnevents-media-in-051383283274/deploy/maws.tar.gz --region ap-south-1
 
       - name: Deploy all portals via AWS SSM
         run: |
           set -e
-          URL=$(aws s3 presign s3://magnevents-media-in/deploy/maws.tar.gz --region ap-south-1 --expires-in 3600)
+          URL=$(aws s3 presign s3://magnevents-media-in-051383283274/deploy/maws.tar.gz --region ap-south-1 --expires-in 3600)
           SCRIPT=$(
             {
               printf 'URL=%q\n' "$URL"
@@ -114,6 +114,6 @@ jobs:
           )
           aws ssm send-command \
             --region ap-south-1 \
-            --instance-ids "i-02f3223b38e3bbfd7" \
+            --instance-ids "i-05a16ae9c6f5118ea" \
             --document-name "AWS-RunShellScript" \
             --parameters "{\"commands\":[\"echo $SCRIPT | base64 -d | bash\"]}"
