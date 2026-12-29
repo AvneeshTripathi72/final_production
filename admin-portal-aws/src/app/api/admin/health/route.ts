@@ -3,13 +3,8 @@ import { supabase } from '@database/connection/supabase-admin';
 import { S3Client, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import os from 'os';
 
-const r2Client = new S3Client({
-  region: 'auto',
-  endpoint: process.env.R2_S3_ENDPOINT || '',
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
-  },
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION || 'ap-south-1',
 });
 
 function getCpuUsage(): number {
@@ -106,10 +101,10 @@ export async function GET() {
   try {
     const storageStart = performance.now();
     const command = new ListObjectsV2Command({
-      Bucket: process.env.R2_BUCKET_NAME || '',
+      Bucket: process.env.S3_BUCKET || 'magnevents-media-in',
       MaxKeys: 1,
     });
-    await r2Client.send(command);
+    await s3Client.send(command);
     const storageEnd = performance.now();
     storageStatus.latency = Math.round(storageEnd - storageStart);
   } catch (err: any) {
