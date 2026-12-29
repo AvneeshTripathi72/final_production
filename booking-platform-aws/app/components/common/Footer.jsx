@@ -100,7 +100,7 @@ export default function Footer() {
 
         <div className="lux-footer-bottom">
           <div className="lux-footer-copyright">
-            © {currentYear} Magnevents. All rights reserved. · Version 3.1.0
+            © {currentYear} Magnevents. All rights reserved. · Version 4.0.1
           </div>
           <div className="lux-footer-legal">
             <Link href="/terms" className="lux-footer-link">Terms</Link>

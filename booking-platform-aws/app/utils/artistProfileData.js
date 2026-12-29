@@ -96,5 +96,28 @@ export async function fetchArtistStageVideos(artist) {
     });
   }
 
+  if (allVids.length === 0) {
+    allVids.push(
+      {
+        id: 'fallback-acoustic',
+        topic: 'Live Acoustic Performance',
+        category: artist.category || 'Live Music',
+        video_url: '/assets/home/videos/house_party_acoustic.mp4',
+      },
+      {
+        id: 'fallback-sundowner',
+        topic: 'Terrace Sundowner Jam',
+        category: artist.category || 'Live Music',
+        video_url: '/assets/home/videos/terrace_sundowner_jam.mp4',
+      },
+      {
+        id: 'fallback-celebration',
+        topic: 'Private Party Highlight',
+        category: artist.category || 'Live Music',
+        video_url: '/assets/home/videos/birthday_party_singer.mp4',
+      }
+    );
+  }
+
   return allVids;
 }
