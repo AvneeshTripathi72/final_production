@@ -14,6 +14,9 @@ export default function Footer() {
     resources: false,
   });
 
+
+  
+
   const toggleSection = (section) => {
     setOpenSections(prev => ({
       ...prev,
