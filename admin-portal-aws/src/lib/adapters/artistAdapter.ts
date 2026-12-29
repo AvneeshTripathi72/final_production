@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from '@/lib/media';
+
 export interface NormalizedArtistRequest {
   id: string;
   stage_name: string;
@@ -31,6 +33,10 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
   const phone =
     raw.phone ||
     raw.phone_no ||
+    raw.mobile ||
+    raw.contactNumber ||
+    raw.whatsapp ||
+    raw.whatsapp_no ||
     raw.contact?.phone ||
     raw.contact_number ||
     '';
@@ -38,16 +44,27 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
   const email =
     raw.email ||
     raw.contact?.email ||
+    raw.contactEmail ||
     '';
 
   const proposedPrice = Number(
     raw.proposed_price ??
       raw.price_min ??
+      raw.min_price ??
       raw.starting_price ??
       raw.pricing?.basePrice ??
       raw.original_price ??
       0
   );
+
+  const rawAvatar =
+    raw.profile_image ||
+    raw.avatarUrl ||
+    raw.cover_image_url ||
+    raw.image ||
+    raw.photo ||
+    '';
+  const avatarUrl = rawAvatar ? resolveMediaUrl(rawAvatar) : '';
 
   const completion = Number(
     raw.completion_percentage ??
@@ -76,7 +93,24 @@ export function normalizeArtistRecord(raw: Record<string, any>): NormalizedArtis
     price_min: proposedPrice,
     completion_percentage: completion,
     verification_status: verificationStatus,
-    cover_image_url: raw.cover_image_url || '',
+    avatarUrl,
+    profile_image: avatarUrl,
+    cover_image_url: avatarUrl,
+    artist_images: Array.isArray(raw.artist_images)
+      ? raw.artist_images.map((img: any) => ({
+          ...img,
+          image_url: resolveMediaUrl(img?.image_url || img?.url),
+        }))
+      : avatarUrl
+      ? [{ image_url: avatarUrl }]
+      : [],
+    artist_videos: Array.isArray(raw.artist_videos)
+      ? raw.artist_videos.map((vid: any) => ({
+          ...vid,
+          video_url: resolveMediaUrl(vid?.video_url || vid?.url),
+          thumbnail_url: vid?.thumbnail_url ? resolveMediaUrl(vid.thumbnail_url) : undefined,
+        }))
+      : [],
     created_at: raw.created_at || new Date().toISOString(),
   };
 }

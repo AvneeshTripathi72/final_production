@@ -24,6 +24,7 @@ function BrowseArtistsContent() {
   const initialSearch = searchParams.get('search') || '';
   const [filteredArtists, setFilteredArtists] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [profileStatusFilter, setProfileStatusFilter] = useState<'all' | 'complete' | 'pending'>('all');
   const [currentUser, setCurrentUser] = useState<{ id: string, canViewAll: boolean } | null>(null);
 
   useEffect(() => {
@@ -35,9 +36,12 @@ function BrowseArtistsContent() {
           const { data } = await (supabase.from('profiles') as any).select('role, can_view_all_artists').eq('id', user.id).single();
           const isSuperAdmin = data?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
           setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || data?.can_view_all_artists) });
+        } else {
+          setCurrentUser({ id: 'admin', canViewAll: true });
         }
       } catch (e) {
         console.error(e);
+        setCurrentUser({ id: 'admin', canViewAll: true });
       }
     };
     fetchUser();
@@ -226,8 +230,39 @@ function BrowseArtistsContent() {
         </div>
       </div>
       <ArtistFilters onFilterChange={setFilters} />
-      <div className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-        <span className="font-semibold">{filteredArtists.length}</span> artists found
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
+        <div>
+          <span className="font-semibold">
+            {filteredArtists.filter((a: any) => {
+              if (profileStatusFilter === 'all') return true;
+              const isComplete = Boolean(
+                (a.completion_percentage && a.completion_percentage >= 80) ||
+                (a.name && a.category && a.city && a.city !== 'India')
+              );
+              return profileStatusFilter === 'complete' ? isComplete : !isComplete;
+            }).length}
+          </span> artists found
+        </div>
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          {[
+            { id: 'all', label: 'All Profiles' },
+            { id: 'complete', label: 'Complete' },
+            { id: 'pending', label: 'Pending' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setProfileStatusFilter(tab.id as 'all' | 'complete' | 'pending')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                profileStatusFilter === tab.id
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">

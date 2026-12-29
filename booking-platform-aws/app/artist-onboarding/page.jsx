@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 const CATEGORIES = [
   'Singer',
@@ -14,6 +15,8 @@ const CATEGORIES = [
 ];
 
 export default function MainSiteArtistOnboardingPage() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const [form, setForm] = useState({
     stageName: '',
     phone: '',
@@ -77,16 +80,21 @@ export default function MainSiteArtistOnboardingPage() {
     marginBottom: '6px',
   };
 
-  return (
+  const modalContent = (
     <div
       style={{
-        minHeight: '100vh',
-        background: 'radial-gradient(circle at top, #3b1222 0%, #12090d 65%)',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 99999,
+        overflowY: 'auto',
+        background: 'rgba(18, 9, 13, 0.85)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
         color: '#ffffff',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '100px 16px 48px',
+        padding: '32px 16px',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -94,6 +102,7 @@ export default function MainSiteArtistOnboardingPage() {
         style={{
           width: '100%',
           maxWidth: '620px',
+          margin: 'auto',
           background: 'rgba(28, 14, 21, 0.78)',
           backdropFilter: 'blur(18px)',
           WebkitBackdropFilter: 'blur(18px)',
@@ -103,9 +112,62 @@ export default function MainSiteArtistOnboardingPage() {
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6)',
         }}
       >
-        <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, fontFamily: 'Georgia, serif' }}>
-          Artist Registration
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, fontFamily: 'Georgia, serif' }}>
+            Artist Registration
+          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={(e) => {
+                const btn = e.currentTarget;
+                if (typeof window !== 'undefined' && navigator.clipboard) {
+                  navigator.clipboard.writeText(window.location.href);
+                  btn.textContent = 'Copied!';
+                  setTimeout(() => { btn.textContent = 'Copy Form Link'; }, 2000);
+                }
+              }}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#f8fafc',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Copy Form Link
+            </button>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  if (window.history.length > 1) window.history.back();
+                  else window.location.href = '/';
+                }
+              }}
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#f8fafc',
+                fontSize: '18px',
+                lineHeight: 1,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              ×
+            </button>
+          </div>
+        </div>
         <p style={{ margin: '8px 0 22px', fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5 }}>
           Register your performer profile to get verified bookings with zero agency markup.
         </p>
@@ -308,4 +370,7 @@ export default function MainSiteArtistOnboardingPage() {
       </div>
     </div>
   );
+
+  if (!mounted) return null;
+  return createPortal(modalContent, document.body);
 }

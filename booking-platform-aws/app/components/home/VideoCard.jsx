@@ -83,7 +83,7 @@ const VideoCard = memo(function VideoCard({ video, index, onVideoClick }) {
           loop
           muted={isMuted}
           playsInline
-          preload="metadata"
+          preload="none"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         />

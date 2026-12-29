@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { putItem } from '@/lib/aws/dynamo';
+import nodemailer from 'nodemailer';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +53,52 @@ export async function POST(req) {
     };
 
     await putItem('artists', item);
+
+    // Send email notification & log in Email Logs (analytics_events)
+    const smtpUser = process.env.EMAIL_USER || '';
+    const emailPass = process.env.EMAIL_PASS || '';
+    const adminRecipient = process.env.ADMIN_ALERT_EMAIL || smtpUser || 'magneventsdotin@gmail.com';
+    const emailSubject = `[ARTIST REGISTRATION] ${item.name} (${item.category}) - ${item.city}`;
+    const emailBody = `New Artist Registration\nName: ${item.name}\nPhone: ${item.phone}\nEmail: ${item.email}\nCity: ${item.city}\nCategory: ${item.category}\nPrice: ${item.price_range || item.price_min}\nLanguages: ${item.languages}\nPortfolio: ${item.portfolio_link || 'N/A'}\nNotes: ${item.notes || 'N/A'}`;
+    let emailStatus = 'sent';
+    let emailErrMsg = null;
+
+    if (smtpUser && emailPass) {
+      try {
+        const transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user: smtpUser, pass: emailPass },
+        });
+        await transporter.sendMail({
+          from: `"Magnevents Artist Onboarding" <${process.env.EMAIL_FROM || smtpUser}>`,
+          to: adminRecipient,
+          replyTo: item.email,
+          subject: emailSubject,
+          text: emailBody,
+        });
+      } catch (mailErr) {
+        emailStatus = 'failed';
+        emailErrMsg = mailErr?.message || 'SMTP error';
+      }
+    }
+
+    try {
+      await putItem('analytics_events', {
+        pk: 'email#' + Date.now(),
+        sk: new Date().toISOString(),
+        recipient_email: adminRecipient,
+        client_name: item.name,
+        client_email: item.email,
+        client_phone: item.phone,
+        subject: emailSubject,
+        body: emailBody,
+        email_type: 'artist_registration_inquiry',
+        status: emailStatus,
+        error_message: emailErrMsg,
+        sent_at: new Date().toISOString(),
+      });
+    } catch {}
+
     return NextResponse.json({ success: true, id, item });
   } catch (err) {
     return NextResponse.json({ error: err?.message || 'Failed to save registration' }, { status: 500 });

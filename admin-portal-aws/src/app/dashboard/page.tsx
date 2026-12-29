@@ -1,4 +1,5 @@
 "use client";
+import { resolveMediaUrl } from '@/lib/media';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -625,11 +626,12 @@ export default function DashboardOverview() {
                           spotlightIndex === idx ? "opacity-100 scale-100" : "opacity-0 scale-95"
                         )}>
                           <div className="w-full h-full rounded-[40px] overflow-hidden bg-slate-800 border-[8px] border-white/5 relative shadow-2xl transition-all duration-700 flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-                            {artist.artist_images?.[0]?.image_url ? (
+                            {(artist.artist_images?.[0]?.image_url || artist.profile_image || artist.avatarUrl) ? (
                               <img 
-                                src={artist.artist_images[0].image_url} 
+                                src={resolveMediaUrl(artist.artist_images?.[0]?.image_url || artist.profile_image || artist.avatarUrl)} 
+                                onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://d2yhj5guownair.cloudfront.net/assets/home/profile/featured-harshit-jeqa.png'; }}
                                 className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-1000" 
-                                alt=""
+                                alt={artist.name || ''}
                               />
                             ) : (
                               <Mic2 size={60} className="text-white/5" />
@@ -1439,9 +1441,10 @@ export default function DashboardOverview() {
                   }}
                 />
               )}
-              {selectedArtist?.artist_images?.[0]?.image_url ? (
+              {(selectedArtist?.artist_images?.[0]?.image_url || selectedArtist?.profile_image || selectedArtist?.avatarUrl) ? (
                 <img
-                  src={selectedArtist.artist_images[0].image_url}
+                  src={resolveMediaUrl(selectedArtist?.artist_images?.[0]?.image_url || selectedArtist?.profile_image || selectedArtist?.avatarUrl)}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://d2yhj5guownair.cloudfront.net/assets/home/profile/featured-harshit-jeqa.png'; }}
                   alt={selectedArtist.name}
                   className="relative z-10 w-full h-full object-contain"
                 />

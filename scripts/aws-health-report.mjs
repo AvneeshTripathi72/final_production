@@ -206,6 +206,128 @@ async function main() {
   </html>
   `;
 
+  const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
+  const uniqueSubject = `${subjectPrefix} Magnevents Health - ${istTime} IST`.slice(0, 99);
+  const snsTopicArn = process.env.SNS_TOPIC_ARN || 'arn:aws:sns:ap-south-1:051383283274:magnevents-health-alerts';
+  const useSns = process.env.USE_SNS_HEALTH_REPORT === 'true';
+
+  const overallVerdict = isCritical
+    ? `ACTION REQUIRED (${issues.length} critical issue${issues.length === 1 ? '' : 's'})`
+    : ramPct >= 75 || diskPct >= 75
+      ? 'HEALTHY WITH WARNINGS (Monitor resource usage)'
+      : 'ALL SYSTEMS HEALTHY';
+
+  const ramNote =
+    ramPct >= 85
+      ? 'High memory pressure - check PM2 memory usage'
+      : ramPct >= 75
+        ? 'Elevated memory - keep an eye on Node heap'
+        : 'Normal headroom available';
+  const diskNote =
+    diskPct >= 85
+      ? 'Low disk space - prune logs/build cache'
+      : diskPct >= 75
+        ? 'Moderate disk usage'
+        : 'Plenty of free space';
+
+  let pm2PlainRows = [];
+  try {
+    const procs = JSON.parse(run('pm2 jlist'));
+    pm2PlainRows = procs.map((p) => {
+      const st = (p.pm2_env?.status || 'unknown').toUpperCase();
+      const memMb = Math.round((p.monit?.memory ?? 0) / 1024 / 1024);
+      const cpu = p.monit?.cpu ?? 0;
+      const restarts = p.pm2_env?.restart_time ?? 0;
+      const name = String(p.name || 'service').padEnd(18);
+      return `  ${name} ${st.padEnd(8)} CPU: ${String(cpu).padStart(3)}% | RAM: ${String(memMb).padStart(4)} MB | Restarts: ${restarts}`;
+    });
+  } catch {
+    pm2PlainRows = ['  Unable to read PM2 process list'];
+  }
+
+  const crawlerCount = crawlerHits
+    ? crawlerHits.split('\n').filter(Boolean).length
+    : 0;
+
+  const summaryLines = [
+    '================================================================',
+    '  MAGNEVENTS AWS HEALTH REPORT',
+    `  Status : ${overallVerdict}`,
+    `  Time   : ${istTime} IST`,
+    `  Region : ${REGION}`,
+    '================================================================',
+    '',
+    '1. EXECUTIVE SUMMARY',
+    '----------------------------------------------------------------',
+    `  • Overall Status : ${overallVerdict}`,
+    `  • Web Server     : Nginx is ${nginxStatus.toUpperCase()}`,
+    `  • EC2 Uptime     : ${uptime}`,
+    `  • Load Average   : ${loadAvg} (1m, 5m, 15m)`,
+    `  • RAM Usage      : ${mem} [${ramLvl.toUpperCase()}] - ${ramNote}`,
+    `  • Disk Usage     : ${disk} [${diskLvl.toUpperCase()}] - ${diskNote}`,
+    '',
+    '2. PM2 SERVICES',
+    '----------------------------------------------------------------',
+    ...(pm2PlainRows.length ? pm2PlainRows : ['  No PM2 services reported']),
+    '',
+    '3. DYNAMODB FREE TIER USAGE',
+    '----------------------------------------------------------------',
+    `  • Storage Used   : ${ddbUsedMb} MB`,
+    `  • Free Remaining : ${ddbFreeGb} GB / 25 GB`,
+    '',
+    '4. CRAWLER & TRAFFIC SNAPSHOT',
+    '----------------------------------------------------------------',
+    `  • Recent Bot Hits: ${crawlerCount} entries (last 10 matched lines in Nginx log)`,
+    '',
+    ...(isCritical
+      ? [
+          '5. CRITICAL ISSUES & DIAGNOSTICS',
+          '----------------------------------------------------------------',
+          ...issues.map((i) => `  [!] ${i}`),
+          '',
+          ...(topIps ? ['  Top Requesting IPs (Nginx):', ...topIps.split('\n').map((l) => `    ${l}`), ''] : []),
+          ...(pm2Err ? ['  Recent PM2 Error Logs:', ...pm2Err.split('\n').map((l) => `    ${l}`), ''] : []),
+        ]
+      : [
+          '5. RECOMMENDATIONS',
+          '----------------------------------------------------------------',
+          '  • No action needed right now. All monitored checks passed.',
+          '',
+        ]),
+    '================================================================',
+    '  Sent via AWS SNS (ap-south-1) • Each report uses a unique',
+    '  timestamped subject so Gmail keeps alerts separate.',
+    '================================================================',
+  ];
+  const plainMessage = summaryLines.join('\n');
+
+  if (useSns && snsTopicArn) {
+    try {
+      const { SNSClient, PublishCommand } = require('/home/ubuntu/final_production/booking-platform-aws/node_modules/@aws-sdk/client-sns');
+      const sns = new SNSClient({ region: REGION });
+      await sns.send(new PublishCommand({
+        TopicArn: snsTopicArn,
+        Subject: uniqueSubject,
+        Message: plainMessage,
+      }));
+      console.log(`Health report published to SNS: ${snsTopicArn}`);
+      return;
+    } catch {
+      const msgFile = `/tmp/magnevents-health-${Date.now()}.txt`;
+      try {
+        fs.writeFileSync(msgFile, plainMessage, 'utf8');
+        execSync(
+          `aws sns publish --region "${REGION}" --topic-arn "${snsTopicArn}" --subject "${uniqueSubject.replace(/"/g, '')}" --message "file://${msgFile}"`,
+          { encoding: 'utf8' }
+        );
+        console.log(`Health report published to SNS via CLI: ${snsTopicArn}`);
+        return;
+      } finally {
+        try { fs.unlinkSync(msgFile); } catch {}
+      }
+    }
+  }
+
   const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
   const smtpPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
   if (!smtpUser || !smtpPass) {
@@ -218,11 +340,10 @@ async function main() {
     auth: { user: smtpUser, pass: smtpPass },
   });
 
-  const subjectPrefix = isCritical ? '[CRITICAL ALERT]' : '[5-Hour Report]';
   await transporter.sendMail({
     from: `"Magnevents AWS Monitor" <${process.env.EMAIL_FROM || smtpUser}>`,
     to: TO_EMAIL,
-    subject: `${subjectPrefix} Magnevents AWS Health Report`,
+    subject: uniqueSubject,
     html,
   });
   console.log(`Health report sent to ${TO_EMAIL}`);
