@@ -3,7 +3,7 @@
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Search, RefreshCw, Eye, Calendar, Clock, X, Trash2, AlertCircle, Download , ArrowLeft, CalendarCheck, ChevronRight } from 'lucide-react';
+import { Loader2, Mail, Search, RefreshCw, Calendar, Clock, Trash2, AlertCircle, Download, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   Dialog,

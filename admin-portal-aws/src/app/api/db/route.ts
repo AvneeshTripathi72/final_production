@@ -181,8 +181,6 @@ export async function POST(req: NextRequest) {
         return b;
       });
     }
-
-    // Apply simple equality filters if provided
     if (Array.isArray(filters) && filters.length > 0) {
       items = items.filter((item: any) =>
         filters.every((f: any) => {

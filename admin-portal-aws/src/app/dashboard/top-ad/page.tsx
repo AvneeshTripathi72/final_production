@@ -1,20 +1,7 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  Megaphone, 
-  Sparkles, 
-  Eye, 
-  EyeOff, 
-  CheckCircle2, 
-  AlertCircle, 
-  ArrowRight, 
-  ExternalLink,
-  Laptop,
-  Smartphone,
-  ShieldCheck,
-  Zap
-} from 'lucide-react';
+import { Megaphone, Sparkles, ExternalLink, Laptop, Smartphone, ShieldCheck, Zap } from 'lucide-react';
 
 export default function TopAdSettings() {
   const [isVisible, setIsVisible] = useState(true);

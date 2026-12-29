@@ -10,7 +10,6 @@ interface VideoUploadInputProps {
   onChange: (url: string) => void;
   placeholder?: string;
 }
-
 export function VideoUploadInput({ value, onChange, placeholder }: VideoUploadInputProps) {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -29,7 +28,7 @@ export function VideoUploadInput({ value, onChange, placeholder }: VideoUploadIn
       return;
     }
 
-    if (file.size > 100 * 1024 * 1024) { // 100MB limit
+    if (file.size > 100 * 1024 * 1024) { 
       toast({
         variant: 'destructive',
         title: 'File too large',
@@ -37,7 +36,6 @@ export function VideoUploadInput({ value, onChange, placeholder }: VideoUploadIn
       });
       return;
     }
-
     setUploading(true);
     try {
       const urlRes = await fetch('/api/upload-url', {
@@ -54,11 +52,9 @@ export function VideoUploadInput({ value, onChange, placeholder }: VideoUploadIn
         body: file,
         headers: { 'Content-Type': file.type }
       });
-
       if (!uploadRes.ok) {
         throw new Error('Upload failed');
       }
-
       onChange(url);
       toast({
         title: "Success",
@@ -77,7 +73,6 @@ export function VideoUploadInput({ value, onChange, placeholder }: VideoUploadIn
       }
     }
   };
-
   return (
     <div className="relative flex-1 group/input flex items-center">
       <div className="absolute left-0 top-0 bottom-0 w-12 rounded-l-xl bg-slate-50/50 border-r border-slate-100 flex items-center justify-center text-slate-300 group-focus-within/input:text-orange-500 transition-all">

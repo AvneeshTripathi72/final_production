@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Edit, Trash2, Link as LinkIcon, Send, Copy, ArrowRight, Loader2, FileText, ClipboardList } from 'lucide-react';
+import { Plus, Trash2, Link as LinkIcon, Send, ArrowRight, Loader2, FileText, ClipboardList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   Dialog,

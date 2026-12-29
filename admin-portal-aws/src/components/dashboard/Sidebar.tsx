@@ -3,32 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import {
-  Users,
-  LayoutDashboard,
-  LogOut,
-  Mic2,
-  ShieldAlert,
-  Eye,
-  CalendarCheck,
-  Grid2X2,
-  Sliders,
-  CreditCard,
-  PencilLine,
-  ChevronDown,
-  X,
-  Server,
-  GitPullRequest,
-  Mail,
-  Activity,
-  Terminal,
-  ClipboardList,
-  Globe,
-  FileText,
-  Target,
-  Sparkles,
-  Cloud
-} from 'lucide-react';
+import { LayoutDashboard, LogOut, Mic2, ShieldAlert, Eye, CalendarCheck, PencilLine, ChevronDown, X, GitPullRequest, Mail, Activity, Terminal, ClipboardList, Globe, FileText, Target, Sparkles, Cloud } from 'lucide-react';
 
 export const navSections = [
   {

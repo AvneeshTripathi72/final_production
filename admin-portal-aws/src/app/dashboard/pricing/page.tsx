@@ -21,12 +21,13 @@ export default function PricingManagement() {
   useEffect(() => {
     const fetchUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
+      const user = (session as any)?.user;
+      if (user) {
         const superAdminEmail = process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
-        if (session.user.email?.toLowerCase() === superAdminEmail) {
+        if (user.email?.toLowerCase() === superAdminEmail) {
           setUserRole('super_admin');
         } else {
-          const { data } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
+          const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single();
           setUserRole((data as any)?.role || 'admin');
         }
       }

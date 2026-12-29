@@ -10,7 +10,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { CalendarCheck, Search, Loader2, ChevronLeft, ChevronRight, Info, X, MapPin, Calendar, User, Mic2, CheckCircle2, XCircle, AlertCircle, Eye, Trash2, SortAsc, SortDesc, Phone, Mail, Clock, Star, Trophy, Music, Download, ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { CalendarCheck, Search, Loader2, ChevronLeft, ChevronRight, MapPin, Calendar, User, CheckCircle2, XCircle, AlertCircle, Trash2, SortAsc, SortDesc, Phone, Mail, Clock, Star, Download, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { PortalArtistVerificationView } from '@/components/artists/PortalArtistVerificationView';
 import {
   Dialog,
@@ -165,7 +165,6 @@ function ArtistRequestsContent() {
         setEmailSubject(subject);
         setEmailMessage(msg);
         setEmailActionStatus(newActionStatus);
-        
         if (['approve', 'approve_artist', 'unavailable', 'reject', 'reject_artist'].includes(actionType)) {
           setConfirmModalOpen(true);
         } else {
@@ -175,7 +174,6 @@ function ArtistRequestsContent() {
       }
     }
   }, [replyId, actionType, requests, router]);
-
   const effectiveItemsPerPage = itemsPerPage === -1 ? (requests.length || 1) : itemsPerPage;
   const totalPages = Math.max(1, Math.ceil(requests.length / effectiveItemsPerPage));
   const paginatedRequests = itemsPerPage === -1

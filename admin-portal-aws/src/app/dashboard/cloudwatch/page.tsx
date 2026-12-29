@@ -268,7 +268,6 @@ export default function CloudWatchPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      {/* Header Bar */}
       <div className="luxe-card p-6 border-white/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-4">
           <div
@@ -375,8 +374,6 @@ export default function CloudWatchPage() {
           </button>
         </div>
       </form>
-
-      {/* Origin Live Probe + Sync Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white/80 border border-slate-200/70 rounded-2xl p-4 flex items-center justify-between">
           <div>
@@ -431,7 +428,6 @@ export default function CloudWatchPage() {
 
       {snap && (
         <>
-          {/* 6 KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="bg-white/80 border border-slate-200/70 rounded-[20px] p-5 space-y-2">
               <div className="flex items-center justify-between">
@@ -529,8 +525,6 @@ export default function CloudWatchPage() {
               </div>
             </div>
           </div>
-
-          {/* Interactive CloudWatch Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="luxe-card p-6 border-white/40">
               <div className="flex items-center justify-between mb-4">

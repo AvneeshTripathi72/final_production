@@ -1,22 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { 
-  Server, 
-  Play, 
-  Copy, 
-  Activity, 
-  Database, 
-  ShieldAlert, 
-  ChevronRight, 
-  X,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Download,
-  Stethoscope,
-  AlertTriangle
-} from 'lucide-react';
+import { Server, Play, Copy, Activity, Database, ChevronRight, X, Loader2, XCircle, Download, Stethoscope } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { JsonViewer } from '@/components/ui/JsonViewer';
 

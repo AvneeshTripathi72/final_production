@@ -3,38 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  Target, 
-  TrendingUp, 
-  Users, 
-  Eye, 
-  ClipboardCheck, 
-  CreditCard, 
-  CheckCircle2, 
-  MapPin, 
-  Calendar, 
-  Download, 
-  RefreshCw, 
-  Search, 
-  Filter, 
-  ArrowRight, 
-  Sparkles, 
-  Settings, 
-  Plus, 
-  Edit3, 
-  Trash2, 
-  DollarSign, 
-  ShieldCheck, 
-  ChevronLeft, 
-  ChevronRight, 
-  X,
-  Sliders,
-  Phone,
-  Mail,
-  Copy,
-  ExternalLink,
-  ChevronDown
-} from 'lucide-react';
+import { Target, TrendingUp, Users, Eye, ClipboardCheck, CreditCard, CheckCircle2, MapPin, Download, RefreshCw, Search, Sparkles, Plus, Edit3, DollarSign, ChevronLeft, ChevronRight, Sliders, Phone } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
 import { exportToExcel } from '@/lib/exportExcel';
 import {

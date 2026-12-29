@@ -3,36 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  Globe, 
-  Smartphone, 
-  Laptop, 
-  MapPin, 
-  Search, 
-  RefreshCw, 
-  ExternalLink, 
-  Copy, 
-  Check, 
-  Users, 
-  Eye, 
-  Activity, 
-  Calendar, 
-  CalendarDays, 
-  Filter, 
-  Bot, 
-  Wifi, 
-  BarChart3, 
-  Download, 
-  ChevronLeft,
-  ChevronRight, 
-  ChevronDown,
-  TrendingUp, 
-  X,
-  Target,
-  Share2,
-  Sparkles,
-  Link2
-} from 'lucide-react';
+import { Globe, Smartphone, Laptop, MapPin, Search, RefreshCw, ExternalLink, Copy, Check, Users, Activity, Calendar, CalendarDays, Bot, Wifi, BarChart3, Download, ChevronLeft, ChevronRight, ChevronDown, TrendingUp, X, Target, Share2, Sparkles, Link2 } from 'lucide-react';
 import { formatDistanceToNow, format, isToday as checkIsToday, isYesterday as checkIsYesterday } from 'date-fns';
 import { exportToExcel } from '@/lib/exportExcel';
 
@@ -154,7 +125,7 @@ export default function AnalyticsPage() {
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [deviceFilter, setDeviceFilter] = useState('all');
-  const [channelFilter, setChannelFilter] = useState('all'); // all, ad, organic, direct, social
+  const [channelFilter, setChannelFilter] = useState('all'); 
   const [uniqueIpOnly, setUniqueIpOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('latest');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -170,7 +141,6 @@ export default function AnalyticsPage() {
   const [ipCurrentPage, setIpCurrentPage] = useState<number>(1);
   const [ipItemsPerPage, setIpItemsPerPage] = useState<number>(25);
   const { toast } = useToast();
-
   const isLocalRecord = (r: AnalyticsRecord) => {
     const ip = r.ip_address || r.details?.ip || '';
     const city = r.city || r.details?.locality?.city || '';
@@ -179,7 +149,6 @@ export default function AnalyticsPage() {
     const referrer = r.details?.user?.referrer || (r.details as any)?.referrer || r.referrer || '';
     const isp = r.details?.locality?.isp || '';
     const screen = r.details?.user?.screen || '';
-
     return (
       ip === '::1' ||
       ip === '127.0.0.1' ||
@@ -192,7 +161,6 @@ export default function AnalyticsPage() {
       (screen === '800x600' && (isp.includes('Amazon') || ip.startsWith('13.57.') || ip.startsWith('54.183.')))
     );
   };
-
   const fetchRecords = async (showToast = false) => {
     try {
       const res = await fetch('/api/analytics', { cache: 'no-store' });
@@ -201,7 +169,6 @@ export default function AnalyticsPage() {
 
       const totalCount = json.count ?? (json.data?.length || 0);
       setTotalDbCount(totalCount);
-
       const firstChunk = (json.data || []).filter((r: AnalyticsRecord) => !isLocalRecord(r));
       setRecords(firstChunk);
       setLoading(false);
@@ -221,7 +188,6 @@ export default function AnalyticsPage() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetchRecords();
   }, []);
@@ -233,7 +199,6 @@ export default function AnalyticsPage() {
     }, 60000);
     return () => clearInterval(interval);
   }, [autoRefresh]);
-
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedIp(text);
@@ -258,7 +223,6 @@ export default function AnalyticsPage() {
     const language = user.language || '';
     const isBot = user.isBot || false;
 
-    // Ad & Campaign Intelligence
     const campaignObj = record.details?.campaign || {};
     const userUtm = user.utm || user.campaignParams || {};
     const path = record.path || '/';
@@ -271,8 +235,6 @@ export default function AnalyticsPage() {
     const hasFbclid = path.includes('fbclid=') || !!userUtm.fbclid;
     const hasRealAdClickId = hasGclid || hasFbclid || path.includes('wbraid=') || path.includes('gbraid=') || !!userUtm.wbraid || !!userUtm.gbraid;
     const isPaidMedium = /^(cpc|ppc|paid|google_ad|paidsearch|meta_ad|ad)$/i.test(utmMediumStr);
-
-    // If visitor came from organic search engine (or direct) without ad click ID or paid medium, they are NOT an ad
     const isGoogleOrganic = (referrerStr.includes('google.') || rawSource.toLowerCase().includes('organic')) && !hasRealAdClickId && !isPaidMedium;
 
     const isAd = !isGoogleOrganic && (
@@ -337,8 +299,6 @@ export default function AnalyticsPage() {
       createdAtDate
     };
   };
-
-  // 1. Group records day-wise with Ad vs Organic breakdown
   const dailyStatsList: DailyStats[] = useMemo(() => {
     const groups: Record<string, AnalyticsRecord[]> = {};
 
@@ -351,7 +311,6 @@ export default function AnalyticsPage() {
     });
 
     const sortedDateKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-
     return sortedDateKeys.map((dateKey) => {
       const dayRecords = groups[dateKey];
       const sampleDate = new Date(dateKey + 'T00:00:00');
@@ -364,7 +323,6 @@ export default function AnalyticsPage() {
 
       const totalHits = dayRecords.length;
       const uniqueIps = new Set(dayRecords.map((r) => r.ip_address || r.details?.ip || r.ip_hash)).size;
-
       let adCount = 0;
       let organicCount = 0;
       let directCount = 0;
@@ -373,7 +331,6 @@ export default function AnalyticsPage() {
       const pageCounts: Record<string, number> = {};
       const sourceCounts: Record<string, number> = {};
       const campaignCounts: Record<string, number> = {};
-
       dayRecords.forEach((r) => {
         const d = getRecordData(r);
         if (d.isAd) {
@@ -432,8 +389,6 @@ export default function AnalyticsPage() {
       };
     });
   }, [records]);
-
-  // Chart data
   const chartDays = useMemo(() => {
     return dailyStatsList.slice(0, dateRangeDays).reverse();
   }, [dailyStatsList, dateRangeDays]);
@@ -693,7 +648,6 @@ export default function AnalyticsPage() {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
-
   const totalHitsInIpView = useMemo(() => {
     return filteredIpStats.reduce((sum, item) => sum + item.totalHits, 0);
   }, [filteredIpStats]);
@@ -709,15 +663,12 @@ export default function AnalyticsPage() {
     const totalHits = records.length;
     const uniqueIps = new Set(records.map((r) => r.ip_address || r.details?.ip || r.ip_hash)).size;
     const todayStats = dailyStatsList.find((d) => d.isToday);
-    
     let totalAds = 0;
     records.forEach((r) => {
       const d = getRecordData(r);
       if (d.isAd) totalAds++;
     });
-
     const adPercentage = totalHits > 0 ? Math.round((totalAds / totalHits) * 100) : 0;
-
     return {
       totalHits,
       uniqueIps,
