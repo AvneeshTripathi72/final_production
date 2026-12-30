@@ -83,6 +83,28 @@ export default async function CategoryCityArtistPage({ params }) {
     const pool = await getCachedPool();
     const cityInv = filterVerifiedArtistsForCity(city, pool);
     const matched = cityInv.allServingArtists.filter((a) => matchesArtistCategory(a, category));
+    const MIN_PROFILES = 6;
+    const seenIds = new Set();
+    const displayArtists = [];
+    const addUnique = (list) => {
+      for (const a of list || []) {
+        const key = a?.slug || a?.id;
+        if (!key || seenIds.has(key)) continue;
+        seenIds.add(key);
+        displayArtists.push(a);
+        if (displayArtists.length >= 8) break;
+      }
+    };
+    addUnique(matched);
+    if (displayArtists.length < MIN_PROFILES) {
+      addUnique(cityInv.allServingArtists);
+    }
+    if (displayArtists.length < MIN_PROFILES && Array.isArray(pool)) {
+      addUnique(pool.filter((a) => matchesArtistCategory(a, category)));
+    }
+    if (displayArtists.length < MIN_PROFILES && Array.isArray(pool)) {
+      addUnique(pool);
+    }
     const regionalCtx = STATE_REGIONAL_CONTEXT[city.state] || {};
 
     const faqs = [
@@ -141,15 +163,15 @@ export default async function CategoryCityArtistPage({ params }) {
         highlights={[
           '0% Commission',
           `Range: ${category.priceRange}`,
-          `${matched.length} Verified ${matched.length === 1 ? 'Match' : 'Matches'}`,
+          `${displayArtists.length} Verified ${displayArtists.length === 1 ? 'Match' : 'Matches'}`,
           'Artist Arrival Guarantee',
         ]}
         priceNote={`Rates for ${category.name} in ${city.name} start around ${category.priceRange} directly with performers.`}
         genres={category.genreKeywords}
-        artists={matched.slice(0, 12)}
+        artists={displayArtists}
         artistsHeading={`Verified ${category.name} Serving ${city.name}`}
         emptyInventoryNotice={
-          matched.length === 0
+          displayArtists.length === 0
             ? `No active performers match "${category.name}" directly in ${city.name} right now. Request custom curation above or explore nearby categories in ${city.name}.`
             : ''
         }
