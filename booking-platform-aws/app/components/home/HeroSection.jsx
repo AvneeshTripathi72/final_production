@@ -59,6 +59,12 @@ export default function HeroSection() {
   const dragStartX = useRef(0)
   const dragScrollLeft = useRef(0)
   const hasMovedDrag = useRef(false)
+  const [showHeroVideo, setShowHeroVideo] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowHeroVideo(true), 2500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const handleMobileScroll = () => {
     if (isScrollingProgrammatically.current || !mobileCarouselRef.current) return
@@ -507,7 +513,7 @@ export default function HeroSection() {
                               className="hp-poster-img-container hp-poster-media-container"
                               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
                             >
-                              {isActive && posterItem.videoUrl ? (
+                              {showHeroVideo && isActive && posterItem.videoUrl ? (
                                 <video
                                   ref={activeVideoRef}
                                   key={posterItem.videoUrl + posterItem.id}
@@ -517,7 +523,7 @@ export default function HeroSection() {
                                   loop
                                   muted={isVideoMuted}
                                   playsInline
-                                  preload="auto"
+                                  preload="metadata"
                                   className="hp-poster-video-elem"
                                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                   onPlay={() => setIsVideoPlaying(true)}
@@ -644,8 +650,8 @@ export default function HeroSection() {
                           }}
                           aria-label="Previous video"
                           style={{
-                            width: '22px',
-                            height: '22px',
+                            width: '24px',
+                            height: '24px',
                             borderRadius: '50%',
                             background: 'rgba(255, 255, 255, 0.08)',
                             border: '1px solid rgba(232, 185, 67, 0.4)',
@@ -671,14 +677,14 @@ export default function HeroSection() {
                           <div
                             style={{
                               position: 'absolute',
-                              top: '0px',
-                              left: '0px',
+                              top: '9px',
+                              left: '3px',
                               width: '18px',
                               height: '6px',
                               borderRadius: '100px',
                               background: 'linear-gradient(90deg, #E8B943 0%, #E45F60 100%)',
                               boxShadow: '0 0 10px rgba(232, 185, 67, 0.7)',
-                              transform: `translateX(${safeIndex * 14}px)`,
+                              transform: `translateX(${safeIndex * 24}px)`,
                               transition: 'transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15)',
                               pointerEvents: 'none',
                               zIndex: 2
@@ -693,8 +699,9 @@ export default function HeroSection() {
                               onClick={() => scrollToPoster(pIdx)}
                               aria-label={`Go to slide ${pIdx + 1}`}
                               style={{
-                                width: '14px',
-                                height: '6px',
+                                width: '24px',
+                                height: '24px',
+                                margin: 0,
                                 padding: 0,
                                 border: 'none',
                                 background: 'transparent',
@@ -729,8 +736,8 @@ export default function HeroSection() {
                           }}
                           aria-label="Next video"
                           style={{
-                            width: '22px',
-                            height: '22px',
+                            width: '24px',
+                            height: '24px',
                             borderRadius: '50%',
                             background: 'rgba(255, 255, 255, 0.08)',
                             border: '1px solid rgba(232, 185, 67, 0.4)',
