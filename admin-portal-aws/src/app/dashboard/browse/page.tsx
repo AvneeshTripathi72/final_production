@@ -497,8 +497,7 @@ function BrowseArtistsContent() {
                       )}
                     </div>
                   </div>
-                  {/**/}
-                  <div className="space-y-2.5">
+                     <div className="space-y-2.5">
                     <h3 className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400 border-l-[2px] border-amber-400 pl-2.5">Performance & Stats</h3>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                       <div className="p-3 rounded-xl space-y-1 bg-slate-50/50 border border-slate-100 group hover:border-amber-200 hover:bg-white transition-all">
@@ -531,8 +530,6 @@ function BrowseArtistsContent() {
                       </div>
                     </div>
                   </div>
-
-                  {/*  */}
                   <div className="space-y-3">
                     <h3 className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400 border-l-[2px] border-sky-400 pl-3">Location & Booking</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -561,8 +558,6 @@ function BrowseArtistsContent() {
                       </div>
                     </div>
                   </div>
-
-                  {/* */}
                   <div className="space-y-3">
                     <h3 className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400 border-l-[2px] border-emerald-400 pl-3">Management & Contact</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

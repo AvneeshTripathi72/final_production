@@ -8,27 +8,7 @@ import {
 } from '@/lib/artistIdentity';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
-  Eye, 
-  Search, 
-  Loader2, 
-  ExternalLink, 
-  ShieldCheck, 
-  FileText, 
-  IndianRupee, 
-  Music, 
-  Video, 
-  Clock, 
-  User, 
-  Phone, 
-  Mail, 
-  MapPin, 
-  AlertTriangle,
-  RotateCcw
-} from 'lucide-react';
+import { CheckCircle2, XCircle, AlertCircle, Eye, Search, Loader2, ExternalLink, ShieldCheck, IndianRupee, Video, Clock, User, Phone, Mail, MapPin, AlertTriangle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -101,13 +81,9 @@ export function PortalArtistVerificationView() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'under_review' | 'approved' | 'rejected'>('all');
-  
-  // Selected for review modal
   const [selectedArtist, setSelectedArtist] = useState<PortalArtist | null>(null);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
-
-  // Rejection modal
   const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
@@ -149,8 +125,6 @@ export function PortalArtistVerificationView() {
     }, 250);
     return () => clearTimeout(timer);
   }, [fetchPortalArtists]);
-
-  // Handle Approve
   const handleApprove = async () => {
     if (!selectedArtist) return;
     setActionLoading(true);
@@ -191,8 +165,6 @@ export function PortalArtistVerificationView() {
       );
 
       if (error) throw error;
-
-      // Log verification history
       try {
         await (supabase.from('artist_verification_history') as any).insert([
           {
@@ -203,10 +175,7 @@ export function PortalArtistVerificationView() {
           },
         ]);
       } catch (e) {
-        // non-blocking
       }
-
-      // Send notification to artist
       try {
         await (supabase.from('artist_notifications') as any).insert([
           {

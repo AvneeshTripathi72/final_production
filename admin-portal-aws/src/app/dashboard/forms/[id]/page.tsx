@@ -22,7 +22,6 @@ export default function FormResponsesPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // Fetch form details
         const { data: formData, error: formError } = await supabase
           .from('custom_forms')
           .select('*')
@@ -30,8 +29,6 @@ export default function FormResponsesPage() {
           .single();
         if (formError) throw formError;
         setForm(formData);
-
-        // Fetch fields
         const { data: fieldsData, error: fieldsError } = await supabase
           .from('custom_form_fields')
           .select('*')
@@ -39,8 +36,6 @@ export default function FormResponsesPage() {
           .order('order_index', { ascending: true });
         if (fieldsError) throw fieldsError;
         setFields(fieldsData || []);
-
-        // Fetch responses
         const { data: responsesData, error: responsesError } = await supabase
           .from('custom_form_responses')
           .select('*')
@@ -48,7 +43,6 @@ export default function FormResponsesPage() {
           .order('submitted_at', { ascending: false });
         if (responsesError) throw responsesError;
         setResponses(responsesData || []);
-
       } catch (err: any) {
         console.error(err);
         toast({ variant: 'destructive', title: 'Error', description: 'Failed to load form responses' });
@@ -56,7 +50,6 @@ export default function FormResponsesPage() {
         setLoading(false);
       }
     };
-
     if (id) {
       fetchData();
     }
@@ -77,15 +70,11 @@ export default function FormResponsesPage() {
 
   const handleDownloadExcel = () => {
     if (responses.length === 0) return;
-    
-    // Build CSV
+  
     let csvContent = "data:text/csv;charset=utf-8,";
-    
-    // Headers
+
     const headers = ["Date Submitted", "Client Email", ...fields.map(f => f.label.replace(/,/g, ''))];
     csvContent += headers.join(",") + "\r\n";
-    
-    // Rows
     responses.forEach(response => {
       const row = [
         new Date(response.submitted_at).toLocaleDateString(),

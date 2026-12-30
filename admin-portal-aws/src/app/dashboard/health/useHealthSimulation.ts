@@ -1,8 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-
-// Types
 export type HealthStatus = 'healthy' | 'warning' | 'critical' | 'loading';
-
 export interface KPI {
   title: string;
   value: string;
@@ -11,7 +8,6 @@ export interface KPI {
   isPositive: boolean;
   history: number[];
 }
-
 export interface ActivityEvent {
   id: string;
   time: string;
@@ -48,15 +44,12 @@ export function useHealthSimulation(refreshIntervalMs: number) {
   
   const prevDbLatency = useRef(0);
   const prevStorageLatency = useRef(0);
-
-  // Helper to generate sparkline data
   const generateSparkline = (base: number, variance: number, points = 15) => {
     return Array.from({ length: points }, () => Math.max(0, base + (Math.random() * variance * 2 - variance)));
   };
 
-  // 1. Initial Data Setup
+
   useEffect(() => {
-    // Generate initial history to avoid empty chart
     const initialChartData = Array.from({ length: 20 }, (_, i) => {
       const d = new Date();
       d.setMinutes(d.getMinutes() - (20 - i));
@@ -71,20 +64,14 @@ export function useHealthSimulation(refreshIntervalMs: number) {
     });
     setChartData(initialChartData);
 
-    setIncidents([]); // clear mock incidents
-    setActivities([]); // clear mock activities
+    setIncidents([]); 
+    setActivities([]); 
   }, []);
-
-  // 2. Fetch Real Data & Tick
   useEffect(() => {
     if (!refreshIntervalMs) return;
-
     let isMounted = true;
-
     const tick = async () => {
-      // Pause polling and chart computation when tab is hidden to save CPU
       if (typeof document !== 'undefined' && document.hidden) return;
-
       let currentDbLatency = prevDbLatency.current;
       let currentStorageLatency = prevStorageLatency.current;
       let realDbStatus = 'healthy';
@@ -92,7 +79,6 @@ export function useHealthSimulation(refreshIntervalMs: number) {
       let serverProcessing = 0;
       let cpuUsage = 0;
       let memUsage = 0;
-      
       let usersCount = 0;
       let artistsCount = 0;
       let bookingsCount = 0;
@@ -138,21 +124,17 @@ export function useHealthSimulation(refreshIntervalMs: number) {
 
       const now = new Date();
       const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-
-      // Update Chart Data with real values
       setChartData(prev => {
         const newData = [...prev, {
           time: timeStr,
           dbLatency: currentDbLatency,
           storageLatency: currentStorageLatency,
-          apiLatency: serverProcessing, // using server processing time as API latency here
+          apiLatency: serverProcessing,
           serverProcessing: serverProcessing,
           networkDelay: 0
         }];
-        return newData.slice(-20); // Keep last 20 points
+        return newData.slice(-20); 
       });
-
-      // Update KPIs with real data
       setKpis({
         overall: { title: 'System Status', value: realDbStatus === 'error' || realStorageStatus === 'error' ? 'Degraded' : 'Operational', status: realDbStatus === 'error' || realStorageStatus === 'error' ? 'warning' : 'healthy', trend: '100% Uptime', isPositive: true, history: [] },
         db: { title: 'Database Health', value: realDbStatus === 'error' ? 'Error' : 'Healthy', status: realDbStatus as any, trend: `${currentDbLatency}ms`, isPositive: realDbStatus !== 'error', history: generateSparkline(currentDbLatency, 10) },
@@ -163,8 +145,6 @@ export function useHealthSimulation(refreshIntervalMs: number) {
         artists: { title: 'Total Artists', value: artistsCount.toLocaleString(), status: 'healthy', trend: 'Registered', isPositive: true, history: generateSparkline(artistsCount, 0) },
         bookings: { title: 'Total Bookings', value: bookingsCount.toLocaleString(), status: 'healthy', trend: 'All Time', isPositive: true, history: generateSparkline(bookingsCount, 0) }
       });
-
-      // Calculate health score based on real statuses
       let newScore = 100;
       if (realDbStatus === 'error') newScore -= 20;
       if (realStorageStatus === 'error') newScore -= 15;
@@ -175,15 +155,13 @@ export function useHealthSimulation(refreshIntervalMs: number) {
       setLoading(false);
     };
 
-    tick(); // Initial fetch
+    tick(); 
     const interval = setInterval(tick, refreshIntervalMs);
-
     return () => {
       isMounted = false;
       clearInterval(interval);
     };
   }, [refreshIntervalMs]);
-
   return {
     loading,
     healthScore,

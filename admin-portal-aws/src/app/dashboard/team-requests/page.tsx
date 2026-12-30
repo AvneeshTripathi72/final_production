@@ -6,21 +6,7 @@ import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import {
-  GitPullRequest,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
-  Clock,
-  Plus,
-  MessageSquare,
-  History,
-  Info,
-  Loader2,
-  X,
-  FileText,
-  Trash2
-, ArrowLeft, CalendarCheck, ChevronRight } from 'lucide-react';
+import { GitPullRequest, CheckCircle2, XCircle, AlertCircle, Clock, Plus, MessageSquare, History, Info, X, FileText, Trash2, ArrowLeft } from 'lucide-react';
 import {
   Dialog,
   DialogContent,

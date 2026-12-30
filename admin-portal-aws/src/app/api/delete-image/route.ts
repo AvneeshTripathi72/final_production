@@ -2,16 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { S3Client, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 
 const s3 = new S3Client({
-  region: 'auto',
-  endpoint: process.env.R2_S3_ENDPOINT!,
-  forcePathStyle: true,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-  },
+  region: process.env.AWS_REGION || 'ap-south-1',
 });
-const BUCKET = process.env.R2_BUCKET_NAME!;
-const PUBLIC_URL = process.env.NEXT_PUBLIC_R2_PUBLIC_URL!;
+const BUCKET = process.env.S3_BUCKET || 'magnevents-media-in';
+const PUBLIC_URL = process.env.NEXT_PUBLIC_CLOUDFRONT_URL || 'https://d2yhj5guownair.cloudfront.net';
 
 function urlToKey(url: string): string | null {
   try {

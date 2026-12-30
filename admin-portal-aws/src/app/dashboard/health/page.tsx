@@ -1,28 +1,7 @@
 "use client";
 
-import { useState, useMemo } from 'react';
-import { 
-  Server, 
-  Database, 
-  Cloud, 
-  Activity, 
-  CheckCircle2, 
-  AlertTriangle,
-  RefreshCw,
-  Clock,
-  Cpu,
-  ChevronDown,
-  Globe,
-  HardDrive,
-  Network,
-  Users,
-  Zap,
-  ShieldAlert,
-  ArrowUpRight,
-  ArrowDownRight,
-  MonitorPlay,
-  TerminalSquare
-} from 'lucide-react';
+import { useState } from 'react';
+import { Server, Activity, CheckCircle2, AlertTriangle, RefreshCw, ChevronDown, Globe, Network, ShieldAlert, ArrowUpRight, ArrowDownRight, MonitorPlay, TerminalSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   AreaChart,
@@ -44,7 +23,6 @@ export default function HealthDashboard() {
   const [environment, setEnvironment] = useState('production');
   const [serverRegion, setServerRegion] = useState('ap-south-1');
   
-  // Interactive Chart Toggles
   const [showDb, setShowDb] = useState(true);
   const [showStorage, setShowStorage] = useState(true);
   const [showApi, setShowApi] = useState(true);
@@ -60,7 +38,7 @@ export default function HealthDashboard() {
     incidents
   } = useHealthSimulation(refreshInterval);
 
-  // Components
+
   const StatusBadge = ({ status, text }: { status: string, text?: string }) => {
     let colors = 'bg-slate-100 text-slate-500 border-slate-200';
     if (status === 'healthy') colors = 'bg-emerald-50 text-emerald-600 border-emerald-200';
@@ -124,9 +102,8 @@ export default function HealthDashboard() {
   }
 
   return (
+    <>
     <div className="space-y-6 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      {/* HEADER & GLOBAL FILTERS */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 bg-white/50 backdrop-blur-xl border border-slate-200/60 p-4 sm:p-6 rounded-[24px] shadow-sm">
         <div>
           <div className="flex items-center gap-3 mb-1">
@@ -138,10 +115,7 @@ export default function HealthDashboard() {
           </h1>
         </div>
         
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Environment Filter */}
-          <div className="relative group">
-            <select 
+        <div className="flex flex-wrap items-center gap-3">         <select 
               value={environment}
               onChange={e => setEnvironment(e.target.value)}
               className="appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-bold rounded-xl pl-8 pr-8 py-2.5 outline-none transition-all shadow-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer"
@@ -154,7 +128,6 @@ export default function HealthDashboard() {
             <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           </div>
 
-          {/* Region Filter */}
           <div className="relative group hidden sm:block">
             <select 
               value={serverRegion}
@@ -168,8 +141,6 @@ export default function HealthDashboard() {
             <MapPinIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           </div>
-
-          {/* Auto Refresh */}
           <div className="relative group">
             <select 
               value={refreshInterval}
@@ -188,7 +159,6 @@ export default function HealthDashboard() {
         </div>
       </div>
 
-      {/* TOP SUMMARY SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         
         {/* Overall Health Score Card */}
@@ -254,7 +224,6 @@ export default function HealthDashboard() {
             </div>
           ))}
         </div>
-      </div>
 
       {/* LATENCY ANALYTICS */}
       <div className="bg-white/70 backdrop-blur-xl border border-slate-200/60 p-6 rounded-[24px] shadow-luxe-soft">
@@ -268,8 +237,7 @@ export default function HealthDashboard() {
           </div>
           
           <div className="flex flex-wrap items-center gap-2">
-             {/* Custom Legend/Toggles */}
-             {[
+                  {[
                { id: 'db', label: 'Database', color: '#0ea5e9', state: showDb, setState: setShowDb },
                { id: 'storage', label: 'Storage', color: '#f59e0b', state: showStorage, setState: setShowStorage },
                { id: 'api', label: 'API Gateway', color: '#8b5cf6', state: showApi, setState: setShowApi },
@@ -467,10 +435,10 @@ export default function HealthDashboard() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 
-// Minimal MapPin icon used in header
 function MapPinIcon(props: any) {
   return (
     <svg

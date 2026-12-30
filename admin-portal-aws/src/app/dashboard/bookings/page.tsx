@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { CalendarCheck, Search, Download, Loader2, ChevronLeft, ChevronRight, Info, X, MapPin, Phone, Mail, Calendar, Clock, DollarSign, User, Mic2, CheckCircle2, XCircle, AlertCircle, Filter, FileSpreadsheet, Eye, Trash2, Plus, ArrowUpDown, SortAsc, SortDesc, ChevronUp, ChevronDown, Star, Trophy, ArrowLeft } from 'lucide-react';
+import { CalendarCheck, Search, Download, Loader2, ChevronLeft, ChevronRight, Info, MapPin, Phone, Mail, Calendar, User, Mic2, CheckCircle2, XCircle, AlertCircle, Eye, Trash2, Plus, SortAsc, SortDesc, Star, Trophy, ArrowLeft } from 'lucide-react';
 import {
   Dialog,
   DialogContent,

@@ -3,36 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Sparkles,
-  Gift,
-  Tag,
-  Percent,
-  Calendar,
-  Eye,
-  Laptop,
-  Smartphone,
-  Save,
-  RefreshCw,
-  TrendingUp,
-  Users,
-  CheckCircle2,
-  AlertCircle,
-  Copy,
-  ExternalLink,
-  Search,
-  Filter,
-  Download,
-  ArrowRight,
-  ShieldCheck,
-  ChevronDown,
-  Layers,
-  MapPin,
-  Clock,
-  Phone,
-  Sliders,
-  DollarSign
-} from 'lucide-react';
+import { Sparkles, Gift, Tag, Percent, Calendar, Eye, Laptop, Smartphone, Save, RefreshCw, TrendingUp, Users, ExternalLink, Search, Download, ShieldCheck, Layers, MapPin, Sliders } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
 import { exportToExcel } from '@/lib/exportExcel';
 
@@ -81,18 +52,12 @@ export default function DiwaliOfferManagementPage() {
   const [dateFilter, setDateFilter] = useState<'today' | 'yesterday' | '7days' | '30days' | '90days' | 'all' | 'custom'>('30days');
   const [customStart, setCustomStart] = useState<string>('');
   const [customEnd, setCustomEnd] = useState<string>('');
-
-  // Analytics raw data
   const [funnelEvents, setFunnelEvents] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
-
-  // Leads table filter
   const [searchLeadQuery, setSearchLeadQuery] = useState('');
   const [categoryLeadFilter, setCategoryLeadFilter] = useState('all');
   const [currentLeadPage, setCurrentLeadPage] = useState(1);
   const leadsPerPage = 12;
-
-  // 1. Fetch live configuration from Supabase (top_ad_settings id=3)
   const fetchSettings = useCallback(async () => {
     setLoadingSettings(true);
     try {
@@ -734,8 +699,6 @@ export default function DiwaliOfferManagementPage() {
               </div>
             </div>
           </div>
-
-          {/* Right Column: Live Discount Sandbox Simulator (1 Col) */}
           <div className="space-y-6">
             <div className="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-2xl p-6 border border-amber-500/20 shadow-sm space-y-5">
               <div className="flex items-center gap-2 pb-3 border-b border-amber-500/20">
@@ -763,8 +726,6 @@ export default function DiwaliOfferManagementPage() {
                   <span className="absolute left-3 top-2.5 text-sm font-bold text-gray-400">₹</span>
                 </div>
               </div>
-
-              {/* Quick Preset Buttons */}
               <div className="flex items-center flex-wrap gap-2">
                 {[5000, 10000, 15000, 20000, 25000, 35000, 50000, 80000, 120000, 200000].map(amt => (
                   <button
@@ -780,8 +741,6 @@ export default function DiwaliOfferManagementPage() {
                   </button>
                 ))}
               </div>
-
-              {/* Live Calculation Output Card */}
               <div className="bg-white rounded-xl p-4 border border-amber-100 shadow-sm space-y-3">
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <span>Gross Budget:</span>
@@ -846,11 +805,8 @@ export default function DiwaliOfferManagementPage() {
           </div>
         </div>
       )}
-
-      {/* 4. TAB 2: LIVE INTERACTIVE PREVIEW */}
       {activeTab === 'preview' && (
         <div className="space-y-6">
-          {/* Device Toggle */}
           <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <div>
               <h3 className="text-sm font-bold text-gray-900">Real-Time Visual Preview</h3>
@@ -882,15 +838,12 @@ export default function DiwaliOfferManagementPage() {
               </button>
             </div>
           </div>
-
-          {/* Preview Container Frame */}
           <div className="flex justify-center bg-gray-900/5 p-8 rounded-3xl border border-gray-200 min-h-[500px]">
             <div
               className={`bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200 transition-all ${
                 previewDevice === 'desktop' ? 'w-full max-w-4xl' : 'w-[375px]'
               }`}
             >
-              {/* Browser bar mockup */}
               <div className="bg-gray-100 px-4 py-2 border-b border-gray-200 flex items-center gap-2">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-rose-400" />
@@ -901,8 +854,6 @@ export default function DiwaliOfferManagementPage() {
                   https://magnevents.in
                 </div>
               </div>
-
-              {/* Exact Announcement Strip Mockup */}
               {settings.isVisible ? (
                 <div
                   onClick={() => setPreviewFormOpen(true)}
@@ -950,8 +901,6 @@ export default function DiwaliOfferManagementPage() {
                   Strip is currently DISABLED. Toggle switch to activate.
                 </div>
               )}
-
-              {/* Mock Website Navigation Header */}
               <div className="px-6 py-4 flex items-center justify-between border-b border-gray-100 bg-white">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-amber-500 text-white font-black flex items-center justify-center text-sm">
@@ -965,8 +914,6 @@ export default function DiwaliOfferManagementPage() {
                   <span className="bg-amber-500 text-white px-3 py-1 rounded-full font-bold">Book Artist</span>
                 </div>
               </div>
-
-              {/* Website Mock Body */}
               <div className="p-8 text-center space-y-4 bg-gradient-to-b from-gray-50 to-white min-h-[300px] flex flex-col items-center justify-center">
                 <span className="text-xs uppercase tracking-widest text-amber-600 font-bold">
                   {settings.campaignName} 2026
@@ -987,20 +934,15 @@ export default function DiwaliOfferManagementPage() {
               </div>
             </div>
           </div>
-
-          {/* Interactive Modal Preview Overlay */}
           {previewFormOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
               <div className="bg-[#121214] text-white rounded-3xl max-w-md w-full border border-amber-500/30 p-6 space-y-5 shadow-2xl relative">
-                {/* Close Button */}
                 <button
                   onClick={() => setPreviewFormOpen(false)}
                   className="absolute right-4 top-4 text-gray-400 hover:text-white p-2"
                 >
                   ✕
                 </button>
-
-                {/* Modal Header */}
                 <div className="space-y-1.5 text-center">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1009,8 +951,6 @@ export default function DiwaliOfferManagementPage() {
                   <h3 className="text-xl font-bold text-white">{settings.formHeading}</h3>
                   <p className="text-xs text-amber-200/80">{settings.supportingMessage}</p>
                 </div>
-
-                {/* Offer Highlight Box */}
                 <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 to-amber-600/10 border border-amber-500/30 flex items-center justify-between">
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Coupon Code</span>
@@ -1021,8 +961,6 @@ export default function DiwaliOfferManagementPage() {
                     <div className="text-lg font-black text-amber-400">{settings.discountPercent}% OFF</div>
                   </div>
                 </div>
-
-                {/* Mock Live Budget Selector */}
                 <div className="space-y-2 bg-[#1b1b1e] p-4 rounded-2xl border border-gray-800">
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-400">Selected Event Budget:</span>
@@ -1039,8 +977,6 @@ export default function DiwaliOfferManagementPage() {
                     </span>
                   </div>
                 </div>
-
-                {/* Action CTA */}
                 <button
                   onClick={() => setPreviewFormOpen(false)}
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold text-sm hover:brightness-110 transition-all shadow-lg shadow-amber-500/20"
@@ -1053,10 +989,8 @@ export default function DiwaliOfferManagementPage() {
         </div>
       )}
 
-      {/* 5. TAB 3: CAMPAIGN ANALYTICS & FUNNEL */}
       {activeTab === 'analytics' && (
         <div className="space-y-8">
-          {/* Date Filter Bar */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-amber-500" />
@@ -1086,8 +1020,6 @@ export default function DiwaliOfferManagementPage() {
               ))}
             </div>
           </div>
-
-          {/* 12 Key Performance Indicator Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
               <div className="text-gray-400 text-xs font-medium mb-1">Strip Impressions</div>
@@ -1125,8 +1057,6 @@ export default function DiwaliOfferManagementPage() {
               <div className="text-[11px] text-amber-600 mt-1">Code: {settings.couponCode}</div>
             </div>
           </div>
-
-          {/* Full Visual Step-by-Step Conversion Funnel */}
           <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
@@ -1192,10 +1122,7 @@ export default function DiwaliOfferManagementPage() {
               ))}
             </div>
           </div>
-
-          {/* Event Categories & Cities Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Categories */}
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <Tag className="w-4 h-4 text-amber-500" />
@@ -1254,11 +1181,8 @@ export default function DiwaliOfferManagementPage() {
           </div>
         </div>
       )}
-
-      {/* 6. TAB 4: DIWALI CAMPAIGN LEADS TABLE */}
       {activeTab === 'leads' && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden space-y-4">
-          {/* Table Controls */}
           <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-bold text-gray-900">Attributed Diwali Campaign Leads</h3>
@@ -1268,7 +1192,6 @@ export default function DiwaliOfferManagementPage() {
             </div>
 
             <div className="flex items-center flex-wrap gap-3">
-              {/* Search */}
               <div className="relative">
                 <input
                   type="text"
@@ -1279,8 +1202,6 @@ export default function DiwaliOfferManagementPage() {
                 />
                 <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3" />
               </div>
-
-              {/* Category Filter */}
               <select
                 value={categoryLeadFilter}
                 onChange={(e) => setCategoryLeadFilter(e.target.value)}
@@ -1294,8 +1215,6 @@ export default function DiwaliOfferManagementPage() {
                 <option value="Anniversary">Anniversary</option>
                 <option value="Private Party">Private Party</option>
               </select>
-
-              {/* Excel Export */}
               <button
                 onClick={handleExportExcel}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all"
@@ -1306,7 +1225,7 @@ export default function DiwaliOfferManagementPage() {
             </div>
           </div>
 
-          {/* Table */}
+       
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -1377,7 +1296,6 @@ export default function DiwaliOfferManagementPage() {
             </table>
           </div>
 
-          {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="p-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
               <div>

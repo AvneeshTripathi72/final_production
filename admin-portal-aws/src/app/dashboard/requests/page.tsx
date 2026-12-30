@@ -7,7 +7,7 @@ import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { CalendarCheck, Search, Loader2, ChevronLeft, ChevronRight, Info, X, MapPin, Calendar, User, Mic2, CheckCircle2, XCircle, AlertCircle, Eye, Trash2, SortAsc, SortDesc, Phone, Mail, Clock, Star, Trophy, Music, Download, ArrowLeft } from 'lucide-react';
+import { CalendarCheck, Search, Loader2, ChevronLeft, ChevronRight, MapPin, Calendar, User, CheckCircle2, XCircle, AlertCircle, Trash2, SortAsc, SortDesc, Phone, Mail, Clock, Download, ArrowLeft } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -42,8 +42,6 @@ const getLeadSourceBadge = (r: any) => {
   const ref = (r.reference_code || '').toLowerCase();
   const utm = (r.utm_source || '').toLowerCase();
   const utmMedium = (r.utm_medium || '').toLowerCase();
-
-  // STRICT GOOGLE ADS: Real click ID or paid medium. If organic medium, it is NOT Google Ads!
   const hasAdClickId = !!(r.gclid || r.gbraid || r.wbraid);
   const isPaidMedium = /^(cpc|ppc|paid|google_ad|paidsearch|ad)$/i.test(utmMedium);
   const isGoogleAd = (hasAdClickId || (utm.includes('google') && isPaidMedium)) && utmMedium !== 'organic';
@@ -56,8 +54,6 @@ const getLeadSourceBadge = (r: any) => {
       border: 'border-amber-200'
     };
   }
-
-  // ORGANIC SEARCH: Free search from Google / Bing
   const isOrganic = utmMedium === 'organic' || srcForm.includes('[organic search]') || (r.referrer && r.referrer.includes('google.'));
   if (isOrganic) {
     return {
@@ -67,7 +63,6 @@ const getLeadSourceBadge = (r: any) => {
       border: 'border-emerald-200'
     };
   }
-
   const isQuickAd = (
     srcForm.includes('[quick ad]') ||
     srcForm.includes('hero') ||
@@ -83,7 +78,6 @@ const getLeadSourceBadge = (r: any) => {
     ref.includes('diw') ||
     ref.startsWith('mgn-bk-')
   );
-
   if (isQuickAd) {
     return {
       label: '⚡ Quick Ad',
@@ -92,7 +86,6 @@ const getLeadSourceBadge = (r: any) => {
       border: 'border-sky-200'
     };
   }
-
   return {
     label: '🌐 Main Site',
     bg: 'bg-emerald-50',
@@ -100,7 +93,6 @@ const getLeadSourceBadge = (r: any) => {
     border: 'border-emerald-200'
   };
 };
-
 export default function ClientRequestsPage() {
   return (
     <Suspense fallback={<div className="p-8 flex items-center justify-center"><Loader2 className="animate-spin text-sky-500" /></div>}>
@@ -108,7 +100,6 @@ export default function ClientRequestsPage() {
     </Suspense>
   );
 }
-
 function ClientRequestsContent() {
   const { confirmAction } = useConfirm();
   const router = useRouter();
@@ -118,7 +109,6 @@ function ClientRequestsContent() {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-
   const [statusFilter, setStatusFilter] = useState('pending');
   const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -126,16 +116,12 @@ function ClientRequestsContent() {
   const [itemsPerPage, setItemsPerPage] = useState(50);
   const [sortBy, setSortBy] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
-
-  // Export State
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportMode, setExportMode] = useState<'select' | 'range' | 'single' | 'today' | 'all'>('select');
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [exportSingleDate, setExportSingleDate] = useState('');
   const [exportFilterType, setExportFilterType] = useState('all');
-
-  // Custom Email State
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [emailSubject, setEmailSubject] = useState('Update on your Magnevents Request');
   const [emailMessage, setEmailMessage] = useState('');
@@ -143,14 +129,11 @@ function ClientRequestsContent() {
   const [sendingEmail, setSendingEmail] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-
   const ITEMS_PER_PAGE = 10;
   const { toast } = useToast();
-
   const fetchRequests = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-
       const params = new URLSearchParams({
         status: statusFilter || 'pending',
         search: searchQuery || '',
@@ -159,7 +142,6 @@ function ClientRequestsContent() {
       const json = await resp.json();
       if (!resp.ok) throw new Error(json.error || 'Failed to load requests');
       const data = json.data || [];
-      // Filter out any wedding invitation studio inquiries so they strictly appear only in the Artist Panel
       const filtered = (data || []).filter((r: any) => 
         r.booking_source !== 'wedding_invitation_service' &&
         r.source_form !== 'Wedding Invitation Studio' &&
@@ -184,15 +166,10 @@ function ClientRequestsContent() {
     }, 300);
     return () => clearTimeout(timer);
   }, [fetchRequests]);
-
-  // Auto-open email modal if reply param is present
   useEffect(() => {
     const handleDeepLink = async () => {
       if (!replyId) return;
-      
       let req = requests.find(r => r.id === replyId);
-      
-      // If we finished loading the main list but didn't find the request, fetch it directly
       if (!req && !loading) {
         const { data } = await (supabase.from('bookings') as any)
           .select('*, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
@@ -203,10 +180,8 @@ function ClientRequestsContent() {
 
       if (req) {
         setSelectedRequest(req);
-        setDetailOpen(true); // Always open the event details in the background
-        
+        setDetailOpen(true);
         if (!actionType) {
-          // Button 7: Just open details in dashboard
           router.replace('/dashboard/requests', { scroll: false });
           return;
         }
@@ -243,10 +218,7 @@ function ClientRequestsContent() {
         setEmailSubject(subject);
         setEmailMessage(msg);
         setEmailActionStatus(newActionStatus);
-        
         setEmailModalOpen(true);
-
-        // Clean up the URL
         router.replace('/dashboard/requests', { scroll: false });
       }
     };
@@ -751,8 +723,6 @@ function ClientRequestsContent() {
             })}
           </div>
         )}
-
-        {/* Pagination Bar */}
         {requests.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-slate-200/80 bg-slate-50/90 gap-4 rounded-b-xl">
             <div className="flex items-center gap-3 text-xs font-medium text-slate-600 flex-wrap">

@@ -46,7 +46,7 @@ import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
-import { getDashboardCache, setDashboardCache } from '@/lib/cache';
+import { setDashboardCache } from '@/lib/cache';
 
 const getYoutubeId = (url: string) => {
   if (!url) return null;

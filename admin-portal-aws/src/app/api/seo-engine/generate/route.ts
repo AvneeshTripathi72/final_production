@@ -40,8 +40,6 @@ export async function POST(request: Request) {
     if (cityError || !city) {
       return NextResponse.json({ error: 'City not found' }, { status: 404 });
     }
-
-    // Pick 'count' random topics
     const shuffledTopics = blogTopics.sort(() => 0.5 - Math.random());
     const selectedTopics = shuffledTopics.slice(0, count);
 

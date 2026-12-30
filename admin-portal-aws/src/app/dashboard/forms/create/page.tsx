@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash2, Save, GripVertical, CheckCircle2, ArrowLeft, Loader2, GripHorizontal, FileText, Calendar, Mail, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Plus, Trash2, Save, CheckCircle2, ArrowLeft, Loader2, GripHorizontal, FileText, Calendar, Mail, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { ImageUploader } from '@/components/artists/ImageUploader';
 
 const TEMPLATES = [
@@ -156,7 +156,7 @@ export default function CreateFormPage() {
 
     setSaving(true);
     try {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData } = (await (supabase.auth as any).getUser?.()) || { data: { user: null } };
       const userId = userData?.user?.id;
 
       const design_config = {
@@ -165,7 +165,6 @@ export default function CreateFormPage() {
         accentColor
       };
 
-      // 1. Create form
       const { data: formData, error: formError } = await supabase
         .from('custom_forms')
         .insert([{ 
@@ -205,7 +204,6 @@ export default function CreateFormPage() {
       setSaving(false);
     }
   };
-
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
       <div className="flex items-center gap-4 mb-8">
@@ -220,8 +218,6 @@ export default function CreateFormPage() {
           <p className="text-sm font-medium text-slate-500">Design a custom form to collect information from clients.</p>
         </div>
       </div>
-
-      {/* TEMPLATES */}
       <div className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-sm space-y-4">
         <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Start from a Template</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -239,11 +235,9 @@ export default function CreateFormPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* LEFT COL: Design Settings */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm space-y-6">
             <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest mb-4">Design & Theme</h2>
-            
             <div>
               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 block flex items-center gap-2"><ImageIcon size={14} /> Cover / Background Image</label>
               <div className="aspect-video bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 overflow-hidden relative group flex items-center justify-center">
@@ -315,8 +309,6 @@ export default function CreateFormPage() {
 
           </div>
         </div>
-
-        {/* RIGHT COL: Form Content */}
         <div className="md:col-span-2 space-y-6">
           <div className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-sm space-y-6">
             <div>

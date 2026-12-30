@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from 'react';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
-import { Loader2, FileText, Wand2, Trash2, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
+import { Loader2, FileText, Wand2, Trash2, CheckCircle2, ExternalLink } from 'lucide-react';
 import { supabase } from '@database/connection/supabase-admin';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/ui/ConfirmProvider';

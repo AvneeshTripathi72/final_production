@@ -58,7 +58,6 @@ export function BlogEditorModal({ isOpen, onClose, onSave, initialData }: BlogEd
       setLoading(false);
     }
   };
-
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[760px] p-0 border-slate-200 shadow-xl rounded-2xl bg-white max-h-[90dvh] overflow-y-auto flex flex-col">
@@ -74,7 +73,6 @@ export function BlogEditorModal({ isOpen, onClose, onSave, initialData }: BlogEd
             {initialData ? 'Update the details of your article below.' : 'Draft a new article for your event community.'}
           </DialogDescription>
         </DialogHeader>
-
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
           <div className="px-8 py-6 space-y-7">
             
@@ -122,7 +120,6 @@ export function BlogEditorModal({ isOpen, onClose, onSave, initialData }: BlogEd
                  />
               </div>
             </div>
-            
             <div className="space-y-2.5">
               <Label htmlFor="content" className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                 <FileText className="w-3.5 h-3.5 text-slate-400" /> Article Content (Markdown)
@@ -137,7 +134,6 @@ export function BlogEditorModal({ isOpen, onClose, onSave, initialData }: BlogEd
               />
             </div>
           </div>
-
           <DialogFooter className="sticky bottom-0 bg-white border-t border-slate-100 px-8 py-5 mt-auto">
             <Button 
               type="button" 

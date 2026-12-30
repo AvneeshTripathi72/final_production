@@ -32,26 +32,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import {
-  Loader2,
-  User,
-  Phone,
-  Mail,
-  Music,
-  Globe,
-  MapPin,
-  DollarSign,
-  IndianRupee,
-  Star,
-  Calendar,
-  Layers,
-  Info,
-  ImageIcon,
-  PlayCircle,
-  X,
-  Plus,
-  AlertCircle
-} from 'lucide-react';
+import { Loader2, User, Phone, Globe, MapPin, DollarSign, IndianRupee, Star, Layers, ImageIcon, PlayCircle, X, Plus, AlertCircle } from 'lucide-react';
 import { supabase } from '@database/connection/supabase-admin';
 import {
   executeAdminArtistWriteWithSlugRetry,
@@ -247,7 +228,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           let successCount = 0;
           let failCount = 0;
           
-          const { data: { session } } = await supabase.auth.getSession();
+          const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
           
           for (const row of data) {
             try {
@@ -282,7 +263,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                 rating: parseFloat(normalizedRow.rating) || 5.0,
                 members_min: parseInt(normalizedRow.members_min) || 1,
                 members_max: parseInt(normalizedRow.members_max) || 1,
-                is_live: false, // Force all newly imported artists to be hidden by default
+                is_live: false, 
                 created_by: session?.user?.id,
                 is_featured: false,
                 is_trending: false,
@@ -456,21 +437,16 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
         cloudflare_video_url: values.cloudflare_video_urls?.filter(Boolean).map(formatCloudflareUrlForDb).join(', ') || null,
         cover_image_url: values.cover_image_url || null,
       };
-
-      // Duplicate Check Logic (Application Level) - ONLY check phone_no
       let artistId = initialData?.id;
       const { data: duplicates } = await (supabase
         .from('artists') as any)
         .select('id, name, alias, phone_no')
         .eq('phone_no', values.phone_no)
         .neq('id', artistId || '00000000-0000-0000-0000-000000000000');
-
       if (duplicates && duplicates.length > 0) {
         const duplicate = duplicates[0];
         const fieldName = 'phone_no';
         const fieldValue = values.phone_no;
-        
-        // Check if there is an approved override
         const { data: approvals } = await (supabase
           .from('duplicate_approvals') as any)
           .select('*')
@@ -479,7 +455,6 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           .eq('status', 'approved');
 
         if (!approvals || approvals.length === 0) {
-          // Block saving and show override UI
           setDuplicateConflict({
             field: fieldName,
             message: `This Phone Number is already assigned to ${duplicate.name}.`,
@@ -491,7 +466,6 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
       }
 
       if (values.is_artist_of_month) {
-        // If setting this artist as Artist of the Month, turn off all others first
         const { data: currentAOMs } = await (supabase.from('artists') as any)
           .select('id')
           .eq('is_artist_of_month', true);
@@ -536,7 +510,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
         if (updateError) throw updateError;
         await supabase.from('artist_images').delete().eq('artist_id', artistId);
       } else {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
         if (session?.user?.id) {
           const { data: profile } = await supabase.from('profiles').select('id').eq('id', session.user.id).single();
           if (profile) {
@@ -625,7 +599,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
   const handleSendApprovalRequest = async () => {
     setRequestingApproval(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
       const userEmail = session?.user?.email || 'admin@magnevents.com';
       
       const { data, error } = await (supabase
@@ -635,7 +609,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           field_value: form.getValues('phone_no'),
           requested_by: userEmail,
           reason: approvalReason,
-          draft_data: form.getValues() // Save the entire draft payload
+          draft_data: form.getValues()
         })
         .select()
         .single();

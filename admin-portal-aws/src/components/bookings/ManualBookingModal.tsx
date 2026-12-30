@@ -51,16 +51,13 @@ const bookingSchema = z.object({
   notes: z.string().optional(),
   status: z.string().default('pending'),
 });
-
 type BookingFormValues = z.infer<typeof bookingSchema>;
-
 interface ManualBookingModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
   initialArtistId?: string;
 }
-
 export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtistId }: ManualBookingModalProps) {
   const [artists, setArtists] = useState<{ id: string, name: string, alias: string, price_min?: number, price_max?: number, cover_image_url?: string, artist_images?: { image_url: string }[], category?: string, city?: string }[]>([]);
   const [loading, setLoading] = useState(false);
@@ -343,8 +340,6 @@ export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtis
                   )}
                 />
               </div>
-
-
               <div className="col-span-full space-y-6">
                 <div className="flex items-center gap-3 pt-4">
                   <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shadow-sm border border-indigo-100/50">
@@ -418,7 +413,6 @@ export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtis
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={form.control}
                   name="budget"

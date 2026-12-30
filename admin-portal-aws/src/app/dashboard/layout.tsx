@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@database/connection/supabase-admin';
-import { Sidebar, navSections } from '@/components/dashboard/Sidebar';
-import { Loader2, LogOut, Menu } from 'lucide-react';
+import { Sidebar } from '@/components/dashboard/Sidebar';
+import { Loader2, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
